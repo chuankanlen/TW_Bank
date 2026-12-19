@@ -559,7 +559,8 @@
     // =========================================================================
     const STORAGE_KEYS = {
       DEBTS: 'fintrack_debts_v1',
-      SAVINGS: 'fintrack_savings_v1'
+      SAVINGS: 'fintrack_savings_v1',
+      PRESETS: 'fintrack_presets_v1'
     };
 
     const CATEGORIES = [
@@ -629,7 +630,8 @@
       categoryFilter: 'all',
       selectedMonth: getMonthKey(today),
       debts: [],
-      savings: []
+      savings: [],
+      presets: []
     };
 
     function getMonthKey(dateObj) {
@@ -675,11 +677,13 @@
           while (typeof remote === 'string') {
             remote = JSON.parse(remote);
           }
-          if (remote && (Array.isArray(remote.debts) || Array.isArray(remote.savings))) {
+          if (remote && (Array.isArray(remote.debts) || Array.isArray(remote.savings) || Array.isArray(remote.presets))) {
             state.debts = Array.isArray(remote.debts) ? remote.debts : [];
             state.savings = Array.isArray(remote.savings) ? remote.savings : [];
+            state.presets = Array.isArray(remote.presets) ? remote.presets : [];
             localStorage.setItem(STORAGE_KEYS.DEBTS, JSON.stringify(state.debts));
             localStorage.setItem(STORAGE_KEYS.SAVINGS, JSON.stringify(state.savings));
+            localStorage.setItem(STORAGE_KEYS.PRESETS, JSON.stringify(state.presets));
             return;
           }
         }
@@ -691,18 +695,22 @@
       try {
         const rawDebts = localStorage.getItem(STORAGE_KEYS.DEBTS);
         const rawSavings = localStorage.getItem(STORAGE_KEYS.SAVINGS);
+        const rawPresets = localStorage.getItem(STORAGE_KEYS.PRESETS);
         if (rawDebts === null && rawSavings === null) {
           state.debts = getDefaultDebts();
           state.savings = getDefaultSavings();
+          state.presets = [];
           saveData();
         } else {
           state.debts = rawDebts ? JSON.parse(rawDebts) : [];
           state.savings = rawSavings ? JSON.parse(rawSavings) : [];
+          state.presets = rawPresets ? JSON.parse(rawPresets) : [];
         }
       } catch (err) {
         console.error('Error loading data:', err);
         state.debts = getDefaultDebts();
         state.savings = getDefaultSavings();
+        state.presets = [];
       }
     }
 
@@ -710,6 +718,7 @@
       try {
         localStorage.setItem(STORAGE_KEYS.DEBTS, JSON.stringify(state.debts));
         localStorage.setItem(STORAGE_KEYS.SAVINGS, JSON.stringify(state.savings));
+        localStorage.setItem(STORAGE_KEYS.PRESETS, JSON.stringify(state.presets));
       } catch (err) {
         console.error('Error saving data:', err);
       }
@@ -718,7 +727,7 @@
       fetch('/api/data', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ debts: state.debts, savings: state.savings })
+        body: JSON.stringify({ debts: state.debts, savings: state.savings, presets: state.presets })
       }).catch(err => console.warn('ซิงค์ขึ้นคลาวด์ไม่สำเร็จ:', err));
     }
 
@@ -734,17 +743,17 @@
           const res = await fetch('/api/data', { cache: 'no-store' });
           if (!res.ok) return;
           let remote = await res.json();
-          if (typeof remote === 'string') {
-            remote = JSON.parse(remote);
-          }
-          if (remote && (Array.isArray(remote.debts) || Array.isArray(remote.savings))) {
+          if (remote && (Array.isArray(remote.debts) || Array.isArray(remote.savings) || Array.isArray(remote.presets))) {
             const newDebtsStr = JSON.stringify(remote.debts || []);
             const newSavingsStr = JSON.stringify(remote.savings || []);
-            if (newDebtsStr !== JSON.stringify(state.debts) || newSavingsStr !== JSON.stringify(state.savings)) {
+            const newPresetsStr = JSON.stringify(remote.presets || []);
+            if (newDebtsStr !== JSON.stringify(state.debts) || newSavingsStr !== JSON.stringify(state.savings) || newPresetsStr !== JSON.stringify(state.presets)) {
               state.debts = remote.debts || [];
               state.savings = remote.savings || [];
+              state.presets = remote.presets || [];
               localStorage.setItem(STORAGE_KEYS.DEBTS, newDebtsStr);
               localStorage.setItem(STORAGE_KEYS.SAVINGS, newSavingsStr);
+              localStorage.setItem(STORAGE_KEYS.PRESETS, newPresetsStr);
               renderAll();
             }
           }
@@ -1344,39 +1353,286 @@
     });
 
     // Debt Add/Edit
+    function getHiddenQuickPicks() {
+      try {
+        return JSON.parse(localStorage.getItem('fintrack_hidden_quickpicks_v1') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function addHiddenQuickPick(name) {
+      const hidden = getHiddenQuickPicks();
+      if (!hidden.includes(name)) {
+        hidden.push(name);
+        localStorage.setItem('fintrack_hidden_quickpicks_v1', JSON.stringify(hidden));
+      }
+    }
+
     function renderDebtNameQuickPicks() {
       const container = document.getElementById('debtNameQuickPicks');
       if (!container) return;
 
+      const hiddenList = getHiddenQuickPicks();
       const itemsMap = new Map();
-      // 1. ใส่ชื่อหมวดหมู่มาตรฐานก่อน
-      CATEGORIES.forEach(c => {
-        itemsMap.set(c.id, { name: c.id, category: c.id, icon: c.icon });
+      // 1. แอดออนที่ผู้ใช้บันทึกไว้เอง (ลบได้)
+      (state.presets || []).forEach((p, idx) => {
+        const cleanName = (p.name || '').trim();
+        if (cleanName) {
+          const meta = getCategoryMeta(p.category);
+          itemsMap.set(cleanName, { name: cleanName, category: p.category, icon: meta.icon, isPreset: true, presetIndex: idx });
+        }
       });
-      // 2. เพิ่มชื่อรายการที่เคยบันทึกไว้แล้ว (ไม่ซ้ำ)
+      // 2. ชื่อหมวดหมู่มาตรฐาน
+      CATEGORIES.forEach(c => {
+        if (!itemsMap.has(c.id) && !hiddenList.includes(c.id)) {
+          itemsMap.set(c.id, { name: c.id, category: c.id, icon: c.icon, isPreset: false });
+        }
+      });
+      // 3. ชื่อรายการที่เคยบันทึกไว้แล้ว (ไม่ซ้ำ)
       state.debts.forEach(d => {
         const cleanName = (d.name || '').trim();
-        if (cleanName && !itemsMap.has(cleanName)) {
+        if (cleanName && !itemsMap.has(cleanName) && !hiddenList.includes(cleanName)) {
           const meta = getCategoryMeta(d.category);
-          itemsMap.set(cleanName, { name: cleanName, category: d.category, icon: meta.icon });
+          itemsMap.set(cleanName, { name: cleanName, category: d.category, icon: meta.icon, isPreset: false });
         }
       });
 
-      container.innerHTML = Array.from(itemsMap.values()).map(item => `
-        <button type="button" data-quick-name="${escapeHtml(item.name)}" data-quick-cat="${escapeHtml(item.category)}"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200/80 hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 transition cursor-pointer">
-          <span>${item.icon}</span>
-          <span>${escapeHtml(item.name)}</span>
-        </button>
+      const chipsHtml = Array.from(itemsMap.values()).map(item => `
+        <span class="inline-flex items-center rounded-full text-[11px] font-medium ${item.isPreset ? 'bg-brand-50 text-brand-700 border border-brand-200' : 'bg-slate-100 text-slate-700 border border-slate-200/80'} overflow-hidden">
+          <button type="button" data-quick-name="${escapeHtml(item.name)}" data-quick-cat="${escapeHtml(item.category)}"
+            class="inline-flex items-center gap-1 px-2.5 py-1 hover:bg-brand-100/70 transition cursor-pointer">
+            <span>${item.icon}</span>
+            <span>${escapeHtml(item.name)}</span>
+          </button>
+          <button type="button" data-remove-preset="${item.isPreset ? item.presetIndex : ''}" data-remove-name="${escapeHtml(item.name)}" title="ลบแอดออนนี้"
+            class="pr-2 pl-1 py-1 ${item.isPreset ? 'text-brand-400' : 'text-slate-400'} hover:text-rose-600 transition cursor-pointer">×</button>
+        </span>
       `).join('');
+
+      container.innerHTML = chipsHtml + `
+        <button type="button" id="addPresetChipBtn"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border border-dashed border-brand-300 text-brand-600 hover:bg-brand-50 transition cursor-pointer">
+          <span>+ เพิ่มแอดออน</span>
+        </button>
+      `;
     }
 
     document.getElementById('debtNameQuickPicks').addEventListener('click', e => {
+      // ลบแอดออน / ซ่อนรายการด่วนที่ไม่ต้องการ
+      const removeBtn = e.target.closest('[data-remove-preset]');
+      if (removeBtn) {
+        const idxStr = removeBtn.dataset.removePreset;
+        const removeName = removeBtn.dataset.removeName;
+        if (idxStr !== '') {
+          const idx = parseInt(idxStr, 10);
+          if (!isNaN(idx) && state.presets[idx]) {
+            const removedName = state.presets[idx].name;
+            state.presets.splice(idx, 1);
+            saveData();
+            renderDebtNameQuickPicks();
+            showToast(`ลบแอดออน "${removedName}" แล้ว`, 'danger');
+          }
+        } else if (removeName) {
+          addHiddenQuickPick(removeName);
+          renderDebtNameQuickPicks();
+          showToast(`ซ่อนรายการ "${removeName}" ออกแล้ว`, 'danger');
+        }
+        return;
+      }
+
+      // เพิ่มชื่อปัจจุบันเป็นแอดออนถาวร
+      if (e.target.closest('#addPresetChipBtn')) {
+        const name = document.getElementById('debtName').value.trim();
+        const category = document.getElementById('debtCategory').value;
+        if (!name) {
+          showToast('พิมพ์ชื่อรายการในช่องด้านบนก่อน แล้วค่อยกด + เพิ่มแอดออน ครับ', 'danger');
+          document.getElementById('debtName').focus();
+          return;
+        }
+        if (!Array.isArray(state.presets)) state.presets = [];
+        const exists = state.presets.some(p => p.name === name);
+        if (exists) {
+          showToast(`มีแอดออน "${name}" อยู่แล้ว`, 'blue');
+          return;
+        }
+        state.presets.push({ name, category });
+        saveData();
+        renderDebtNameQuickPicks();
+        showToast(`บันทึกแอดออน "${name}" เรียบร้อย`, 'blue');
+        return;
+      }
+
       const btn = e.target.closest('[data-quick-name]');
       if (!btn) return;
       document.getElementById('debtName').value = btn.dataset.quickName;
       document.getElementById('debtCategory').value = btn.dataset.quickCat;
       document.getElementById('debtAmount').focus();
+    });
+
+    // Debt list actions (toggle paid / edit / delete)
+    document.getElementById('debtList').addEventListener('click', e => {
+      const toggleBtn = e.target.closest('[data-toggle-debt]');
+      if (toggleBtn) {
+        const id = toggleBtn.dataset.toggleDebt;
+        const item = state.debts.find(d => d.id === id);
+        if (item) {
+          item.paid = !item.paid;
+          saveData();
+          renderAll();
+          showToast(item.paid ? `ทำเครื่องหมายจ่าย "${item.name}" แล้ว` : `เปลี่ยน "${item.name}" เป็นรอจ่าย`, item.paid ? 'success' : 'blue');
+        }
+        return;
+      }
+
+      const editBtn = e.target.closest('[data-edit-debt]');
+      if (editBtn) {
+        const id = editBtn.dataset.editDebt;
+        const item = state.debts.find(d => d.id === id);
+        if (item) {
+          document.getElementById('debtModalTitle').textContent = 'แก้ไขรายการหนี้สิน';
+          document.getElementById('debtId').value = item.id;
+          document.getElementById('debtName').value = item.name;
+          document.getElementById('debtAmount').value = item.amount;
+          document.getElementById('debtDueDate').value = item.dueDate;
+          document.getElementById('debtCategory').value = item.category;
+          document.getElementById('debtNote').value = item.note || '';
+          renderDebtNameQuickPicks();
+          openModal('debtModal');
+        }
+        return;
+      }
+
+      const deleteBtn = e.target.closest('[data-delete-debt]');
+      if (deleteBtn) {
+        const id = deleteBtn.dataset.deleteDebt;
+        const item = state.debts.find(d => d.id === id);
+        if (!item) return;
+        openConfirmModal(
+          'ลบรายการหนี้สิน',
+          `คุณต้องการลบ "${item.name}" จำนวน ${formatCurrency(item.amount)} ใช่หรือไม่?`,
+          [
+            { label: 'ยกเลิก', className: 'px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer' },
+            {
+              label: 'ลบรายการ',
+              className: 'px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer',
+              onClick: () => {
+                state.debts = state.debts.filter(d => d.id !== id);
+                saveData();
+                renderAll();
+                showToast(`ลบ "${item.name}" เรียบร้อยแล้ว`, 'danger');
+              }
+            }
+          ]
+        );
+      }
+    });
+
+    // Savings Add/Edit
+    document.getElementById('primaryAddSavingBtn').addEventListener('click', () => {
+      document.getElementById('savingModalTitle').textContent = 'เพิ่มเป้าหมายเก็บเงิน';
+      document.getElementById('savingForm').reset();
+      document.getElementById('savingId').value = '';
+      openModal('savingModal');
+    });
+
+    document.getElementById('savingForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('savingId').value;
+      const name = document.getElementById('savingName').value.trim();
+      const targetAmount = parseFloat(document.getElementById('savingTarget').value);
+      const currentAmount = parseFloat(document.getElementById('savingCurrent').value) || 0;
+      if (!name || isNaN(targetAmount) || targetAmount <= 0) return;
+
+      if (id) {
+        const idx = state.savings.findIndex(s => s.id === id);
+        if (idx !== -1) {
+          state.savings[idx] = { ...state.savings[idx], name, targetAmount, currentAmount: Math.max(0, currentAmount) };
+          showToast('แก้ไขเป้าหมายเรียบร้อย', 'blue');
+        }
+      } else {
+        state.savings.push({ id: 's_' + Date.now(), name, targetAmount, currentAmount: Math.max(0, currentAmount) });
+        showToast('เพิ่มเป้าหมายเรียบร้อย', 'blue');
+      }
+      saveData();
+      closeModal('savingModal');
+      renderAll();
+    });
+
+    // Savings list actions (quick add / inline add-sub-set / edit / delete)
+    document.getElementById('savingsList').addEventListener('click', e => {
+      const quickBtn = e.target.closest('[data-quick-add]');
+      if (quickBtn) {
+        const id = quickBtn.dataset.quickAdd;
+        const amt = parseFloat(quickBtn.dataset.amt) || 0;
+        const s = state.savings.find(x => x.id === id);
+        if (s && amt > 0) {
+          s.currentAmount = (Number(s.currentAmount) || 0) + amt;
+          saveData();
+          renderAll();
+          showToast(`เพิ่ม ${formatCurrency(amt)} ให้ "${s.name}" แล้ว`, 'blue');
+        }
+        return;
+      }
+
+      const inlineBtn = e.target.closest('[data-inline-action]');
+      if (inlineBtn) {
+        const id = inlineBtn.dataset.savingId;
+        const action = inlineBtn.dataset.inlineAction;
+        const input = document.querySelector(`[data-inline-input="${id}"]`);
+        const val = parseFloat(input?.value);
+        const s = state.savings.find(x => x.id === id);
+        if (!s || isNaN(val) || val < 0) {
+          showToast('กรุณาใส่จำนวนเงินที่ถูกต้อง', 'danger');
+          return;
+        }
+        if (action === 'add') s.currentAmount = (Number(s.currentAmount) || 0) + val;
+        if (action === 'sub') s.currentAmount = Math.max(0, (Number(s.currentAmount) || 0) - val);
+        if (action === 'set') s.currentAmount = val;
+        saveData();
+        renderAll();
+        showToast(`อัปเดตยอด "${s.name}" เรียบร้อย`, 'blue');
+        return;
+      }
+
+      const editBtn = e.target.closest('[data-edit-saving]');
+      if (editBtn) {
+        const id = editBtn.dataset.editSaving;
+        const s = state.savings.find(x => x.id === id);
+        if (s) {
+          document.getElementById('savingModalTitle').textContent = 'แก้ไขเป้าหมายเก็บเงิน';
+          document.getElementById('savingId').value = s.id;
+          document.getElementById('savingName').value = s.name;
+          document.getElementById('savingTarget').value = s.targetAmount;
+          document.getElementById('savingCurrent').value = s.currentAmount;
+          openModal('savingModal');
+        }
+        return;
+      }
+
+      const deleteBtn = e.target.closest('[data-delete-saving]');
+      if (deleteBtn) {
+        const id = deleteBtn.dataset.deleteSaving;
+        const s = state.savings.find(x => x.id === id);
+        if (!s) return;
+        openConfirmModal(
+          'ลบเป้าหมายเก็บเงิน',
+          `คุณต้องการลบเป้าหมาย "${s.name}" ใช่หรือไม่?`,
+          [
+            { label: 'ยกเลิก', className: 'px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer' },
+            {
+              label: 'ลบเป้าหมาย',
+              className: 'px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer',
+              onClick: () => {
+                state.savings = state.savings.filter(x => x.id !== id);
+                saveData();
+                renderAll();
+                showToast(`ลบเป้าหมาย "${s.name}" เรียบร้อยแล้ว`, 'danger');
+              }
+            }
+          ]
+        );
+      }
     });
 
     document.getElementById('primaryAddDebtBtn').addEventListener('click', () => {
