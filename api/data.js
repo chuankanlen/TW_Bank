@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     try {
       const r = await fetch(`${url}/get/tw_bank_data`, { headers });
       const data = await r.json();
-      const parsed = data.result ? JSON.parse(data.result) : null;
+      let parsed = data.result; while (typeof parsed === 'string') { parsed = JSON.parse(parsed); }
       return res.status(200).json(parsed || { debts: null, savings: null });
     } catch (e) {
       return res.status(500).json({ error: e.message });
@@ -27,7 +27,7 @@ export default async function handler(req, res) {
       await fetch(`${url}/set/tw_bank_data`, {
         method: 'POST',
         headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify(bodyStr)
+        body: bodyStr
       });
       return res.status(200).json({ ok: true });
     } catch (e) {
