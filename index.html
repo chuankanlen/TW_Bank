@@ -389,57 +389,59 @@
   <!-- ================= MODALS ================= -->
 
   <!-- Debt Add/Edit Modal -->
-  <div id="debtModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]">
-    <div class="modal-animate bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+  <div id="debtModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/40 backdrop-blur-[2px]">
+    <div class="modal-animate bg-white w-full max-w-md max-h-[90dvh] flex flex-col rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
         <h3 id="debtModalTitle" class="text-base font-semibold text-slate-900">เพิ่มรายการหนี้สิน</h3>
         <button type="button" data-close-modal="debtModal" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-      <form id="debtForm" class="p-6 space-y-4">
-        <input type="hidden" id="debtId" />
-        <div>
-          <label for="debtName" class="block text-xs font-medium text-slate-700 mb-1">ชื่อรายการ *</label>
-          <input id="debtName" type="text" required placeholder="เช่น ค่าบัตรเครดิต, ค่าเช่าห้อง, ค่าผ่อนรถ"
-            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition" />
-          <div id="debtNameQuickPicks" class="mt-2 flex flex-wrap gap-1.5"></div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
+      <form id="debtForm" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+        <div class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
+          <input type="hidden" id="debtId" />
           <div>
-            <label for="debtAmount" class="block text-xs font-medium text-slate-700 mb-1">จำนวนเงิน (บาท) *</label>
-            <input id="debtAmount" type="number" min="1" step="0.01" required placeholder="0.00"
+            <label for="debtName" class="block text-xs font-medium text-slate-700 mb-1">ชื่อรายการ *</label>
+            <input id="debtName" type="text" required placeholder="เช่น ค่าบัตรเครดิต, ค่าเช่าห้อง, ค่าผ่อนรถ"
               class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition" />
+            <div id="debtNameQuickPicks" class="mt-2 flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pr-1"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="debtAmount" class="block text-xs font-medium text-slate-700 mb-1">จำนวนเงิน (บาท) *</label>
+              <input id="debtAmount" type="number" min="1" step="0.01" required placeholder="0.00"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition" />
+            </div>
+            <div>
+              <label for="debtDueDate" class="block text-xs font-medium text-slate-700 mb-1">วันครบกำหนด *</label>
+              <input id="debtDueDate" type="date" required
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition" />
+            </div>
           </div>
           <div>
-            <label for="debtDueDate" class="block text-xs font-medium text-slate-700 mb-1">วันครบกำหนด *</label>
-            <input id="debtDueDate" type="date" required
+            <label for="debtCategory" class="block text-xs font-medium text-slate-700 mb-1">หมวดหมู่</label>
+            <select id="debtCategory"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
+              <option value="ค่าน้ำ">💧 ค่าน้ำ</option>
+              <option value="ค่าไฟ">⚡ ค่าไฟ</option>
+              <option value="ค่าเน็ตมือถือ">📱 ค่าเน็ตมือถือ</option>
+              <option value="ค่าเน็ตบ้าน">🌐 ค่าเน็ตบ้าน</option>
+              <option value="ค่าบ้าน">🏠 ค่าบ้าน</option>
+              <option value="ค่าบัตรเครดิต">💳 ค่าบัตรเครดิต</option>
+              <option value="ค่าสาธารณูปโภค">🏢 ค่าสาธารณูปโภค</option>
+            </select>
+          </div>
+          <div>
+            <label for="debtNote" class="block text-xs font-medium text-slate-700 mb-1">หมายเหตุ (ถ้ามี)</label>
+            <input id="debtNote" type="text" placeholder="เช่น โอนผ่านแอปธนาคาร"
               class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition" />
           </div>
         </div>
-        <div>
-          <label for="debtCategory" class="block text-xs font-medium text-slate-700 mb-1">หมวดหมู่</label>
-          <select id="debtCategory"
-            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
-            <option value="ค่าน้ำ">💧 ค่าน้ำ</option>
-            <option value="ค่าไฟ">⚡ ค่าไฟ</option>
-            <option value="ค่าเน็ตมือถือ">📱 ค่าเน็ตมือถือ</option>
-            <option value="ค่าเน็ตบ้าน">🌐 ค่าเน็ตบ้าน</option>
-            <option value="ค่าบ้าน">🏠 ค่าบ้าน</option>
-            <option value="ค่าบัตรเครดิต">💳 ค่าบัตรเครดิต</option>
-            <option value="ค่าสาธารณูปโภค">🏢 ค่าสาธารณูปโภค</option>
-          </select>
-        </div>
-        <div>
-          <label for="debtNote" class="block text-xs font-medium text-slate-700 mb-1">หมายเหตุ (ถ้ามี)</label>
-          <input id="debtNote" type="text" placeholder="เช่น โอนผ่านแอปธนาคาร"
-            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition" />
-        </div>
-        <div class="pt-2 flex items-center justify-end gap-2">
-          <button type="button" data-close-modal="debtModal" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
+        <div class="px-5 sm:px-6 py-3.5 border-t border-slate-100 bg-white shrink-0 flex items-center justify-end gap-2">
+          <button type="button" data-close-modal="debtModal" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
             ยกเลิก
           </button>
-          <button type="submit" class="px-5 py-2 text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition cursor-pointer shadow-sm">
+          <button type="submit" class="px-6 py-2.5 text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition cursor-pointer shadow-sm">
             บันทึกข้อมูล
           </button>
         </div>
