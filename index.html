@@ -168,12 +168,55 @@
 
     <!-- ================= TAB 1: DEBTS & DASHBOARD ================= -->
     <section id="tab-debts" class="space-y-6">
+      <!-- Month Selector Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button type="button" id="prevMonthBtn" title="เดือนก่อนหน้า"
+            class="w-9 h-9 rounded-xl border border-slate-200 text-slate-600 hover:bg-brand-50 hover:text-brand-600 hover:border-brand-200 flex items-center justify-center transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+          </button>
+          <div class="px-3 text-center min-w-[155px]">
+            <p class="text-[11px] text-slate-400 leading-none mb-0.5">กำลังดูรายการประจำเดือน</p>
+            <h2 id="selectedMonthLabel" class="text-sm sm:text-base font-semibold text-slate-900">กำลังโหลด...</h2>
+          </div>
+          <button type="button" id="nextMonthBtn" title="เดือนถัดไป"
+            class="w-9 h-9 rounded-xl border border-slate-200 text-slate-600 hover:bg-brand-50 hover:text-brand-600 hover:border-brand-200 flex items-center justify-center transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+            </svg>
+          </button>
+          <button type="button" id="jumpTodayMonthBtn"
+            class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-brand-600 bg-brand-50 hover:bg-brand-100 transition cursor-pointer">
+            เดือนนี้
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="copyPrevMonthBtn" title="คัดลอกรายการจากเดือนก่อนหน้ามายังเดือนนี้"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-brand-700 bg-brand-50 border border-brand-100 hover:bg-brand-100/80 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+            </svg>
+            <span>คัดลอกจากเดือนก่อน</span>
+          </button>
+          <button type="button" id="clearCurrentMonthBtn" title="ลบเฉพาะรายการในเดือนที่เลือกอยู่นี้"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-rose-600 bg-rose-50 border border-rose-100 hover:bg-rose-100/80 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+            </svg>
+            <span>ลบเดือนนี้</span>
+          </button>
+        </div>
+      </div>
+
       <!-- 3 Top Summary Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <!-- Card 1: Remaining Debt -->
         <div class="soft-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-medium text-slate-500">หนี้คงเหลือทั้งหมด</span>
+            <span class="text-xs font-medium text-slate-500">หนี้คงเหลือเดือนนี้</span>
             <span class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -360,6 +403,7 @@
           <label for="debtName" class="block text-xs font-medium text-slate-700 mb-1">ชื่อรายการ *</label>
           <input id="debtName" type="text" required placeholder="เช่น ค่าบัตรเครดิต, ค่าเช่าห้อง, ค่าผ่อนรถ"
             class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition" />
+          <div id="debtNameQuickPicks" class="mt-2 flex flex-wrap gap-1.5"></div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -459,6 +503,53 @@
     </div>
   </div>
 
+  <!-- Clear Data Modal (เลือกเดือน + เลือกส่วนที่จะล้าง) -->
+  <div id="clearDataModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]">
+    <div class="modal-animate bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900">ล้างข้อมูลตามที่เลือก</h3>
+        <button type="button" data-close-modal="clearDataModal" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="clearDataForm" class="p-6 space-y-4">
+        <div>
+          <label for="clearMonthSelect" class="block text-xs font-medium text-slate-700 mb-1.5">1. เลือกเดือนที่ต้องการล้าง (สำหรับรายการหนี้สิน)</label>
+          <select id="clearMonthSelect"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition">
+          </select>
+        </div>
+
+        <div class="space-y-2.5">
+          <p class="text-xs font-medium text-slate-700">2. เลือกส่วนที่ต้องการล้าง</p>
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+            <input id="clearOptDebts" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-slate-800">รายการหนี้สิน</p>
+              <p id="clearOptDebtsHint" class="text-xs text-slate-400 mt-0.5">0 รายการ</p>
+            </div>
+          </label>
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+            <input id="clearOptSavings" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-slate-800">เป้าหมายเก็บเงิน (ทั้งหมด)</p>
+              <p id="clearOptSavingsHint" class="text-xs text-slate-400 mt-0.5">0 เป้าหมาย</p>
+            </div>
+          </label>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" data-close-modal="clearDataModal" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
+            ยกเลิก
+          </button>
+          <button type="submit" class="px-5 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer shadow-sm">
+            ยืนยันการล้างข้อมูล
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
@@ -536,16 +627,54 @@
       activeTab: 'debts',
       debtFilter: 'all',
       categoryFilter: 'all',
+      selectedMonth: getMonthKey(today),
       debts: [],
       savings: []
     };
 
+    function getMonthKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    function getDebtMonth(debt) {
+      if (debt.month) return debt.month;
+      if (debt.dueDate && debt.dueDate.length >= 7) return debt.dueDate.slice(0, 7);
+      return getMonthKey(today);
+    }
+
+    function shiftMonthKey(monthKey, delta) {
+      const [y, m] = monthKey.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      return getMonthKey(d);
+    }
+
+    function formatThaiMonth(monthKey) {
+      const [y, m] = monthKey.split('-').map(Number);
+      const d = new Date(y, m - 1, 1);
+      return d.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+    }
+
+    function getDefaultDateForMonth(monthKey) {
+      const [y, m] = monthKey.split('-').map(Number);
+      if (monthKey === getMonthKey(today)) return formatDateISO(0);
+      return `${y}-${String(m).padStart(2, '0')}-01`;
+    }
+
+    function getMonthDebts(monthKey = state.selectedMonth) {
+      return state.debts.filter(d => getDebtMonth(d) === monthKey);
+    }
+
     async function loadData() {
+      // ดึงข้อมูลจากคลาวด์ (/api/data) ก่อนเป็นอันดับแรก
       try {
-        // พยายามดึงข้อมูลจาก Vercel Redis ผ่าน /api/data ก่อน
         const res = await fetch('/api/data', { cache: 'no-store' });
         if (res.ok) {
-          const remote = await res.json();
+          let remote = await res.json();
+          while (typeof remote === 'string') {
+            remote = JSON.parse(remote);
+          }
           if (remote && (Array.isArray(remote.debts) || Array.isArray(remote.savings))) {
             state.debts = Array.isArray(remote.debts) ? remote.debts : [];
             state.savings = Array.isArray(remote.savings) ? remote.savings : [];
@@ -604,7 +733,10 @@
         try {
           const res = await fetch('/api/data', { cache: 'no-store' });
           if (!res.ok) return;
-          const remote = await res.json();
+          let remote = await res.json();
+          if (typeof remote === 'string') {
+            remote = JSON.parse(remote);
+          }
           if (remote && (Array.isArray(remote.debts) || Array.isArray(remote.savings))) {
             const newDebtsStr = JSON.stringify(remote.debts || []);
             const newSavingsStr = JSON.stringify(remote.savings || []);
@@ -695,6 +827,8 @@
     // 3. Render Functions
     // =========================================================================
     function renderAll() {
+      const monthLabelEl = document.getElementById('selectedMonthLabel');
+      if (monthLabelEl) monthLabelEl.textContent = formatThaiMonth(state.selectedMonth);
       renderDashboard();
       renderAlerts();
       renderCategoryFilters();
@@ -738,10 +872,11 @@
     }
 
     function renderDashboard() {
-      const totalDebt = state.debts.reduce((sum, d) => sum + Number(d.amount || 0), 0);
-      const paidDebt = state.debts.filter(d => d.paid).reduce((sum, d) => sum + Number(d.amount || 0), 0);
+      const monthDebts = getMonthDebts();
+      const totalDebt = monthDebts.reduce((sum, d) => sum + Number(d.amount || 0), 0);
+      const paidDebt = monthDebts.filter(d => d.paid).reduce((sum, d) => sum + Number(d.amount || 0), 0);
       const remainingDebt = Math.max(0, totalDebt - paidDebt);
-      const unpaidCount = state.debts.filter(d => !d.paid).length;
+      const unpaidCount = monthDebts.filter(d => !d.paid).length;
       const debtPct = totalDebt > 0 ? Math.round((paidDebt / totalDebt) * 100) : 0;
 
       document.getElementById('dashDebtRemaining').textContent = formatCurrency(remainingDebt);
@@ -763,7 +898,7 @@
     }
 
     function renderAlerts() {
-      const urgentDebts = state.debts
+      const urgentDebts = getMonthDebts()
         .filter(d => !d.paid && getDaysDiff(d.dueDate) <= 3)
         .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 
@@ -810,10 +945,11 @@
 
     function renderDebts() {
       const container = document.getElementById('debtList');
-      const countAll = state.debts.length;
-      const countPaid = state.debts.filter(d => d.paid).length;
+      const monthDebts = getMonthDebts();
+      const countAll = monthDebts.length;
+      const countPaid = monthDebts.filter(d => d.paid).length;
       const countUnpaid = countAll - countPaid;
-      const countOverdue = state.debts.filter(d => !d.paid && getDaysDiff(d.dueDate) < 0).length;
+      const countOverdue = monthDebts.filter(d => !d.paid && getDaysDiff(d.dueDate) < 0).length;
 
       document.getElementById('countAll').textContent = countAll;
       document.getElementById('countUnpaid').textContent = countUnpaid;
@@ -821,7 +957,7 @@
       const overdueEl = document.getElementById('countOverdue');
       if (overdueEl) overdueEl.textContent = countOverdue;
 
-      let filtered = state.debts.slice().sort((a, b) => {
+      let filtered = monthDebts.slice().sort((a, b) => {
         if (a.paid !== b.paid) return a.paid ? 1 : -1;
         return a.dueDate.localeCompare(b.dueDate);
       });
@@ -834,8 +970,8 @@
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
-            <p class="text-sm font-medium text-slate-700">ยังไม่มีรายการหนี้สินตามเงื่อนไขที่เลือก</p>
-            <p class="text-xs text-slate-400 mt-1">ลองเปลี่ยนตัวกรองหมวดหมู่ หรือกด "+ เพิ่มรายการหนี้" ด้านบน</p>
+            <p class="text-sm font-medium text-slate-700">ยังไม่มีรายการหนี้สินในเดือน${formatThaiMonth(state.selectedMonth)}</p>
+            <p class="text-xs text-slate-400 mt-1">กด "+ เพิ่มรายการหนี้" หรือกด "คัดลอกจากเดือนก่อน" เพื่อยกบิลประจำมาได้เลย</p>
           </div>
         `;
         return;
@@ -993,15 +1129,16 @@
     }
 
     function renderSummary() {
-      const totalDebt = state.debts.reduce((sum, d) => sum + Number(d.amount || 0), 0);
-      const paidDebt = state.debts.filter(d => d.paid).reduce((sum, d) => sum + Number(d.amount || 0), 0);
+      const monthDebts = getMonthDebts();
+      const totalDebt = monthDebts.reduce((sum, d) => sum + Number(d.amount || 0), 0);
+      const paidDebt = monthDebts.filter(d => d.paid).reduce((sum, d) => sum + Number(d.amount || 0), 0);
       const remainingDebt = Math.max(0, totalDebt - paidDebt);
-      const urgentCount = state.debts.filter(d => !d.paid && getDaysDiff(d.dueDate) <= 3).length;
+      const urgentCount = monthDebts.filter(d => !d.paid && getDaysDiff(d.dueDate) <= 3).length;
       const completedSavings = state.savings.filter(s => Number(s.currentAmount) >= Number(s.targetAmount)).length;
       const totalSavings = state.savings.reduce((sum, s) => sum + Number(s.currentAmount || 0), 0);
       const netPosition = totalSavings - remainingDebt;
 
-      document.getElementById('sumTotalDebtItems').textContent = `${state.debts.length} รายการ`;
+      document.getElementById('sumTotalDebtItems').textContent = `${monthDebts.length} รายการ`;
       document.getElementById('sumUrgentDebtItems').textContent = `${urgentCount} รายการ`;
       document.getElementById('sumCompletedSavings').textContent = `${completedSavings} เป้าหมาย`;
 
@@ -1010,12 +1147,12 @@
       netEl.className = `text-sm font-semibold ${netPosition >= 0 ? 'text-brand-600' : 'text-rose-600'}`;
 
       const catContainer = document.getElementById('categoryBreakdown');
-      const activeCategories = CATEGORIES.filter(cat => state.debts.some(d => d.category === cat.id));
+      const activeCategories = CATEGORIES.filter(cat => monthDebts.some(d => d.category === cat.id));
 
       if (activeCategories.length === 0) {
         catContainer.innerHTML = `
           <div class="rounded-xl border border-dashed border-slate-200 p-6 text-center">
-            <p class="text-xs font-medium text-slate-600">ยังไม่มีรายการหนี้สินในหมวดหมู่ใด</p>
+            <p class="text-xs font-medium text-slate-600">ยังไม่มีรายการหนี้สินในเดือน${formatThaiMonth(state.selectedMonth)}</p>
             <p class="text-[11px] text-slate-400 mt-1">เมื่อเพิ่มรายการหนี้สิน สัดส่วนตามหมวดหมู่จะแสดงที่นี่</p>
           </div>
         `;
@@ -1023,7 +1160,7 @@
       }
 
       catContainer.innerHTML = activeCategories.map(cat => {
-        const items = state.debts.filter(d => d.category === cat.id);
+        const items = monthDebts.filter(d => d.category === cat.id);
         const catTotal = items.reduce((sum, d) => sum + Number(d.amount || 0), 0);
         const catPaid = items.filter(d => d.paid).reduce((sum, d) => sum + Number(d.amount || 0), 0);
         const catRemain = Math.max(0, catTotal - catPaid);
@@ -1135,18 +1272,119 @@
     document.querySelectorAll('[data-close-modal]').forEach(btn => {
       btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
     });
-    ['debtModal', 'savingModal', 'confirmModal'].forEach(id => {
+    ['debtModal', 'savingModal', 'confirmModal', 'clearDataModal'].forEach(id => {
       document.getElementById(id).addEventListener('click', e => {
         if (e.target.id === id) closeModal(id);
       });
     });
 
+    // Clear Data Modal (Header Button)
+    function updateClearModalHints() {
+      const monthVal = document.getElementById('clearMonthSelect').value;
+      const debtCount = monthVal === '__all__'
+        ? state.debts.length
+        : getMonthDebts(monthVal).length;
+      const monthText = monthVal === '__all__' ? 'ทุกเดือน' : `เดือน${formatThaiMonth(monthVal)}`;
+      document.getElementById('clearOptDebtsHint').textContent = `จะลบรายการหนี้สิน ${monthText} จำนวน ${debtCount} รายการ`;
+      document.getElementById('clearOptSavingsHint').textContent = `จะลบเป้าหมายเก็บเงินทั้งหมด จำนวน ${state.savings.length} เป้าหมาย`;
+    }
+
+    document.getElementById('clearAllHeaderBtn').addEventListener('click', () => {
+      const select = document.getElementById('clearMonthSelect');
+      const monthsSet = new Set(state.debts.map(d => getDebtMonth(d)));
+      monthsSet.add(state.selectedMonth);
+      const sortedMonths = Array.from(monthsSet).sort();
+
+      select.innerHTML = [
+        `<option value="__all__">ทุกเดือนรวมกัน (${state.debts.length} รายการ)</option>`,
+        ...sortedMonths.map(m => {
+          const cnt = getMonthDebts(m).length;
+          return `<option value="${m}" ${m === state.selectedMonth ? 'selected' : ''}>${formatThaiMonth(m)} (${cnt} รายการ)</option>`;
+        })
+      ].join('');
+
+      document.getElementById('clearOptDebts').checked = true;
+      document.getElementById('clearOptSavings').checked = false;
+      updateClearModalHints();
+      openModal('clearDataModal');
+    });
+
+    document.getElementById('clearMonthSelect').addEventListener('change', updateClearModalHints);
+
+    document.getElementById('clearDataForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const monthVal = document.getElementById('clearMonthSelect').value;
+      const clearDebts = document.getElementById('clearOptDebts').checked;
+      const clearSavings = document.getElementById('clearOptSavings').checked;
+
+      if (!clearDebts && !clearSavings) {
+        showToast('กรุณาเลือกส่วนที่ต้องการล้างอย่างน้อย 1 ส่วน', 'danger');
+        return;
+      }
+
+      if (clearDebts) {
+        if (monthVal === '__all__') {
+          state.debts = [];
+        } else {
+          state.debts = state.debts.filter(d => getDebtMonth(d) !== monthVal);
+        }
+      }
+      if (clearSavings) {
+        state.savings = [];
+      }
+
+      saveData();
+      closeModal('clearDataModal');
+      renderAll();
+
+      const msgParts = [];
+      if (clearDebts) msgParts.push(monthVal === '__all__' ? 'หนี้สินทุกเดือน' : `หนี้สินเดือน${formatThaiMonth(monthVal)}`);
+      if (clearSavings) msgParts.push('เป้าหมายเก็บเงินทั้งหมด');
+      showToast(`ล้าง${msgParts.join(' และ ')}เรียบร้อยแล้ว`, 'danger');
+    });
+
     // Debt Add/Edit
+    function renderDebtNameQuickPicks() {
+      const container = document.getElementById('debtNameQuickPicks');
+      if (!container) return;
+
+      const itemsMap = new Map();
+      // 1. ใส่ชื่อหมวดหมู่มาตรฐานก่อน
+      CATEGORIES.forEach(c => {
+        itemsMap.set(c.id, { name: c.id, category: c.id, icon: c.icon });
+      });
+      // 2. เพิ่มชื่อรายการที่เคยบันทึกไว้แล้ว (ไม่ซ้ำ)
+      state.debts.forEach(d => {
+        const cleanName = (d.name || '').trim();
+        if (cleanName && !itemsMap.has(cleanName)) {
+          const meta = getCategoryMeta(d.category);
+          itemsMap.set(cleanName, { name: cleanName, category: d.category, icon: meta.icon });
+        }
+      });
+
+      container.innerHTML = Array.from(itemsMap.values()).map(item => `
+        <button type="button" data-quick-name="${escapeHtml(item.name)}" data-quick-cat="${escapeHtml(item.category)}"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200/80 hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 transition cursor-pointer">
+          <span>${item.icon}</span>
+          <span>${escapeHtml(item.name)}</span>
+        </button>
+      `).join('');
+    }
+
+    document.getElementById('debtNameQuickPicks').addEventListener('click', e => {
+      const btn = e.target.closest('[data-quick-name]');
+      if (!btn) return;
+      document.getElementById('debtName').value = btn.dataset.quickName;
+      document.getElementById('debtCategory').value = btn.dataset.quickCat;
+      document.getElementById('debtAmount').focus();
+    });
+
     document.getElementById('primaryAddDebtBtn').addEventListener('click', () => {
-      document.getElementById('debtModalTitle').textContent = 'เพิ่มรายการหนี้สิน';
+      document.getElementById('debtModalTitle').textContent = `เพิ่มรายการหนี้สิน (${formatThaiMonth(state.selectedMonth)})`;
       document.getElementById('debtForm').reset();
       document.getElementById('debtId').value = '';
-      document.getElementById('debtDueDate').value = formatDateISO(0);
+      document.getElementById('debtDueDate').value = getDefaultDateForMonth(state.selectedMonth);
+      renderDebtNameQuickPicks();
       openModal('debtModal');
     });
 
@@ -1158,17 +1396,19 @@
       const dueDate = document.getElementById('debtDueDate').value;
       const category = document.getElementById('debtCategory').value;
       const note = document.getElementById('debtNote').value.trim();
+      const month = dueDate && dueDate.length >= 7 ? dueDate.slice(0, 7) : state.selectedMonth;
 
       if (!name || isNaN(amount) || amount <= 0 || !dueDate) return;
 
       if (id) {
         const idx = state.debts.findIndex(d => d.id === id);
         if (idx !== -1) {
-          state.debts[idx] = { ...state.debts[idx], name, amount, dueDate, category, note };
+          state.debts[idx] = { ...state.debts[idx], name, amount, dueDate, month, category, note };
           showToast('แก้ไขรายการหนี้สินเรียบร้อย', 'blue');
         }
       } else {
-        state.debts.push({ id: 'd_' + Date.now(), name, amount, dueDate, category, note, paid: false });
+        state.debts.push({ id: 'd_' + Date.now(), name, amount, dueDate, month, category, note, paid: false });
+        state.selectedMonth = month;
         showToast('เพิ่มรายการหนี้สินเรียบร้อย', 'blue');
       }
 
@@ -1177,257 +1417,66 @@
       renderAll();
     });
 
-    document.getElementById('debtList').addEventListener('click', e => {
-      const toggleBtn = e.target.closest('[data-toggle-debt]');
-      if (toggleBtn) {
-        const debt = state.debts.find(d => d.id === toggleBtn.dataset.toggleDebt);
-        if (debt) {
-          debt.paid = !debt.paid;
-          saveData();
-          renderAll();
-          showToast(debt.paid ? `ทำเครื่องหมายจ่าย "${debt.name}" แล้ว` : `เปลี่ยน "${debt.name}" เป็นยังไม่จ่าย`, 'blue');
-        }
-        return;
-      }
-
-      const editBtn = e.target.closest('[data-edit-debt]');
-      if (editBtn) {
-        const debt = state.debts.find(d => d.id === editBtn.dataset.editDebt);
-        if (debt) {
-          document.getElementById('debtModalTitle').textContent = 'แก้ไขรายการหนี้สิน';
-          document.getElementById('debtId').value = debt.id;
-          document.getElementById('debtName').value = debt.name;
-          document.getElementById('debtAmount').value = debt.amount;
-          document.getElementById('debtDueDate').value = debt.dueDate;
-          document.getElementById('debtCategory').value = debt.category;
-          document.getElementById('debtNote').value = debt.note || '';
-          openModal('debtModal');
-        }
-        return;
-      }
-
-      const delBtn = e.target.closest('[data-delete-debt]');
-      if (delBtn) {
-        const debt = state.debts.find(d => d.id === delBtn.dataset.deleteDebt);
-        if (debt) {
-          openConfirmModal('ลบรายการหนี้สิน', `คุณต้องการลบ "${debt.name}" ออกจากรายการใช่หรือไม่?`, [
-            { label: 'ยกเลิก', className: 'px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer' },
-            {
-              label: 'ลบรายการ',
-              className: 'px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer',
-              onClick: () => {
-                state.debts = state.debts.filter(d => d.id !== debt.id);
-                saveData();
-                renderAll();
-                showToast('ลบรายการหนี้สินเรียบร้อย', 'danger');
-              }
-            }
-          ]);
-        }
-      }
+    // Month Selector Events
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      state.selectedMonth = shiftMonthKey(state.selectedMonth, -1);
+      renderAll();
     });
-
-    // Savings Add/Edit Modal
-    document.getElementById('primaryAddSavingBtn').addEventListener('click', () => {
-      document.getElementById('savingModalTitle').textContent = 'เพิ่มเป้าหมายเก็บเงิน';
-      document.getElementById('savingForm').reset();
-      document.getElementById('savingId').value = '';
-      document.getElementById('savingCurrent').value = '0';
-      openModal('savingModal');
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      state.selectedMonth = shiftMonthKey(state.selectedMonth, 1);
+      renderAll();
     });
-
-    document.getElementById('savingForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const id = document.getElementById('savingId').value;
-      const name = document.getElementById('savingName').value.trim();
-      const targetAmount = parseFloat(document.getElementById('savingTarget').value);
-      const currentAmount = Math.max(0, parseFloat(document.getElementById('savingCurrent').value) || 0);
-
-      if (!name || isNaN(targetAmount) || targetAmount <= 0) return;
-
-      if (id) {
-        const idx = state.savings.findIndex(s => s.id === id);
-        if (idx !== -1) {
-          state.savings[idx] = { ...state.savings[idx], name, targetAmount, currentAmount };
-          showToast('แก้ไขเป้าหมายเรียบร้อย', 'blue');
-        }
-      } else {
-        state.savings.push({ id: 's_' + Date.now(), name, targetAmount, currentAmount });
-        showToast('เพิ่มเป้าหมายเรียบร้อย', 'blue');
-      }
-
-      saveData();
-      closeModal('savingModal');
+    document.getElementById('jumpTodayMonthBtn').addEventListener('click', () => {
+      state.selectedMonth = getMonthKey(today);
       renderAll();
     });
 
-    // Savings Inline Actions (+100/+500/+1000, +เพิ่ม / -ถอน / ตั้งยอด, แก้ไข, ลบ)
-    function applyInlineSavingAction(savingId, action, amountVal) {
-      const saving = state.savings.find(s => s.id === savingId);
-      if (!saving) return;
-      const val = parseFloat(amountVal);
-      if (isNaN(val) || val < 0 || (action !== 'set' && val === 0)) {
-        showToast('กรุณากรอกจำนวนเงินที่ถูกต้อง', 'danger');
+    document.getElementById('copyPrevMonthBtn').addEventListener('click', () => {
+      const prevKey = shiftMonthKey(state.selectedMonth, -1);
+      const prevItems = getMonthDebts(prevKey);
+      if (prevItems.length === 0) {
+        showToast(`ไม่พบรายการในเดือน${formatThaiMonth(prevKey)}`, 'danger');
         return;
       }
-
-      if (action === 'add') {
-        saving.currentAmount = (Number(saving.currentAmount) || 0) + val;
-        showToast(`เพิ่ม ${formatCurrency(val)} เข้า "${saving.name}"`, 'blue');
-      } else if (action === 'sub') {
-        saving.currentAmount = Math.max(0, (Number(saving.currentAmount) || 0) - val);
-        showToast(`ถอน ${formatCurrency(val)} จาก "${saving.name}"`, 'success');
-      } else if (action === 'set') {
-        saving.currentAmount = val;
-        showToast(`ตั้งยอด "${saving.name}" เป็น ${formatCurrency(val)}`, 'blue');
-      }
-
+      const [y, m] = state.selectedMonth.split('-').map(Number);
+      const maxDay = new Date(y, m, 0).getDate();
+      const copied = prevItems.map((d, i) => {
+        const oldDay = d.dueDate && d.dueDate.length >= 10 ? parseInt(d.dueDate.slice(8, 10), 10) : 1;
+        const newDay = String(Math.min(oldDay || 1, maxDay)).padStart(2, '0');
+        return {
+          ...d,
+          id: `d_${Date.now()}_${i}`,
+          month: state.selectedMonth,
+          dueDate: `${state.selectedMonth}-${newDay}`,
+          paid: false
+        };
+      });
+      state.debts.push(...copied);
       saveData();
       renderAll();
-    }
-
-    document.getElementById('savingsList').addEventListener('click', e => {
-      const quickBtn = e.target.closest('[data-quick-add]');
-      if (quickBtn) {
-        const id = quickBtn.dataset.quickAdd;
-        const amt = parseFloat(quickBtn.dataset.amt);
-        applyInlineSavingAction(id, 'add', amt);
-        return;
-      }
-
-      const inlineBtn = e.target.closest('[data-inline-action]');
-      if (inlineBtn) {
-        const id = inlineBtn.dataset.savingId;
-        const action = inlineBtn.dataset.inlineAction;
-        const input = document.querySelector(`[data-inline-input="${id}"]`);
-        if (input) {
-          applyInlineSavingAction(id, action, input.value);
-        }
-        return;
-      }
-
-      const editBtn = e.target.closest('[data-edit-saving]');
-      if (editBtn) {
-        const saving = state.savings.find(s => s.id === editBtn.dataset.editSaving);
-        if (saving) {
-          document.getElementById('savingModalTitle').textContent = 'แก้ไขเป้าหมายเก็บเงิน';
-          document.getElementById('savingId').value = saving.id;
-          document.getElementById('savingName').value = saving.name;
-          document.getElementById('savingTarget').value = saving.targetAmount;
-          document.getElementById('savingCurrent').value = saving.currentAmount;
-          openModal('savingModal');
-        }
-        return;
-      }
-
-      const delBtn = e.target.closest('[data-delete-saving]');
-      if (delBtn) {
-        const saving = state.savings.find(s => s.id === delBtn.dataset.deleteSaving);
-        if (saving) {
-          openConfirmModal('ลบเป้าหมายเก็บเงิน', `คุณต้องการลบเป้าหมาย "${saving.name}" ใช่หรือไม่?`, [
-            { label: 'ยกเลิก', className: 'px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer' },
-            {
-              label: 'ลบเป้าหมาย',
-              className: 'px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer',
-              onClick: () => {
-                state.savings = state.savings.filter(s => s.id !== saving.id);
-                saveData();
-                renderAll();
-                showToast('ลบเป้าหมายเรียบร้อย', 'danger');
-              }
-            }
-          ]);
-        }
-      }
+      showToast(`คัดลอก ${copied.length} รายการจาก${formatThaiMonth(prevKey)} เรียบร้อย`, 'blue');
     });
 
-    // Support pressing Enter inside inline savings input to quickly add money
-    document.getElementById('savingsList').addEventListener('keydown', e => {
-      if (e.key === 'Enter' && e.target.matches('[data-inline-input]')) {
-        e.preventDefault();
-        const id = e.target.dataset.inlineInput;
-        applyInlineSavingAction(id, 'add', e.target.value);
+    document.getElementById('clearCurrentMonthBtn').addEventListener('click', () => {
+      const currentItems = getMonthDebts();
+      if (currentItems.length === 0) {
+        showToast(`เดือน${formatThaiMonth(state.selectedMonth)} ไม่มีรายการให้ลบ`, 'danger');
+        return;
       }
-    });
-
-    // Export CSV
-    function exportToCsv() {
-      const rows = [['ประเภท', 'ชื่อรายการ', 'หมวดหมู่/หมายเหตุ', 'จำนวนเงิน/เป้าหมาย', 'จ่ายแล้ว/ออมได้แล้ว', 'วันครบกำหนด', 'สถานะ']];
-
-      state.debts.forEach(d => {
-        rows.push([
-          'หนี้สิน', d.name, `${d.category || ''}${d.note ? ' - ' + d.note : ''}`,
-          d.amount, d.paid ? d.amount : 0, d.dueDate, d.paid ? 'จ่ายแล้ว' : 'ยังไม่จ่าย'
-        ]);
-      });
-
-      state.savings.forEach(s => {
-        const isDone = Number(s.currentAmount) >= Number(s.targetAmount);
-        rows.push([
-          'เป้าหมายเก็บเงิน', s.name, '',
-          s.targetAmount, s.currentAmount, '-', isDone ? 'ครบเป้าหมายแล้ว' : 'กำลังออม'
-        ]);
-      });
-
-      const csvContent = '\uFEFF' + rows
-        .map(row => row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(','))
-        .join('\n');
-
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `tw-bank-${formatDateISO(0)}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว', 'blue');
-    }
-
-    document.getElementById('exportCsvHeaderBtn').addEventListener('click', exportToCsv);
-    document.getElementById('exportCsvSummaryBtn').addEventListener('click', exportToCsv);
-
-    // Clear Data by Section (Header Button)
-    document.getElementById('clearAllHeaderBtn').addEventListener('click', () => {
       openConfirmModal(
-        'เลือกหัวข้อที่ต้องการล้างข้อมูล',
-        'กรุณาเลือกส่วนที่ต้องการลบข้อมูลออก (ข้อมูลในส่วนอื่นจะยังคงอยู่ครบถ้วน)',
+        `ลบรายการเดือน${formatThaiMonth(state.selectedMonth)}`,
+        `คุณต้องการลบทั้ง ${currentItems.length} รายการในเดือนนี้ใช่หรือไม่? (ข้อมูลเดือนอื่นจะยังอยู่ครบ)`,
         [
+          { label: 'ยกเลิก', className: 'px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer' },
           {
-            label: 'ล้างหนี้สิน',
-            className: 'w-full px-4 py-2.5 text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 hover:bg-amber-100 rounded-xl transition cursor-pointer whitespace-nowrap',
+            label: 'ลบทั้งเดือน',
+            className: 'px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer',
             onClick: () => {
-              state.debts = [];
+              state.debts = state.debts.filter(d => getDebtMonth(d) !== state.selectedMonth);
               saveData();
               renderAll();
-              showToast('ล้างรายการหนี้สินทั้งหมดแล้ว', 'danger');
+              showToast(`ลบรายการเดือน${formatThaiMonth(state.selectedMonth)}เรียบร้อย`, 'danger');
             }
-          },
-          {
-            label: 'ล้างเป้าหมายเก็บเงิน',
-            className: 'w-full px-4 py-2.5 text-sm font-medium text-sky-700 bg-sky-50 border border-sky-200 hover:bg-sky-100 rounded-xl transition cursor-pointer whitespace-nowrap',
-            onClick: () => {
-              state.savings = [];
-              saveData();
-              renderAll();
-              showToast('ล้างเป้าหมายเก็บเงินทั้งหมดแล้ว', 'danger');
-            }
-          },
-          {
-            label: 'ล้างทั้งหมด',
-            className: 'w-full px-4 py-2.5 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer whitespace-nowrap',
-            onClick: () => {
-              state.debts = [];
-              state.savings = [];
-              saveData();
-              renderAll();
-              showToast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว', 'danger');
-            }
-          },
-          {
-            label: 'ยกเลิก',
-            className: 'w-full px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer whitespace-nowrap mt-1'
           }
         ]
       );
