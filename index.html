@@ -150,15 +150,15 @@
       <!-- Contextual Primary Action Button -->
       <div>
         <button id="primaryAddDebtBtn" type="button"
-          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-medium hover:bg-brand-700 active:scale-[0.98] transition shadow-sm shadow-brand-600/20 cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand-600 text-white text-base font-medium hover:bg-brand-700 active:scale-[0.98] transition shadow-sm shadow-brand-600/20 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
           <span>เพิ่มรายการหนี้</span>
         </button>
         <button id="primaryAddSavingBtn" type="button"
-          class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-medium hover:bg-brand-700 active:scale-[0.98] transition shadow-sm shadow-brand-600/20 cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          class="hidden inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand-600 text-white text-base font-medium hover:bg-brand-700 active:scale-[0.98] transition shadow-sm shadow-brand-600/20 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
           <span>เพิ่มเป้าหมาย</span>
@@ -1021,16 +1021,16 @@
             </div>
             <div class="flex items-center justify-between sm:justify-end gap-3 pl-9 sm:pl-0 shrink-0">
               <span class="text-base sm:text-lg font-semibold ${debt.paid ? 'text-slate-400' : 'text-slate-900'}">${formatCurrency(debt.amount)}</span>
-              <div class="flex items-center gap-1">
+              <div class="flex items-center gap-1.5">
                 <button type="button" data-edit-debt="${debt.id}" title="แก้ไขรายการ"
-                  class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition cursor-pointer">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  class="p-2.5 rounded-xl text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition cursor-pointer">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
                   </svg>
                 </button>
                 <button type="button" data-delete-debt="${debt.id}" title="ลบรายการ"
-                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  class="p-2.5 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                   </svg>
                 </button>
@@ -1075,14 +1075,14 @@
                   isCompleted ? 'bg-brand-600 text-white' : 'bg-brand-50 text-brand-700'
                 }">${pct}%</span>
                 <button type="button" data-edit-saving="${s.id}" title="แก้ไขชื่อ/เป้าหมาย"
-                  class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition cursor-pointer">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  class="p-2.5 rounded-xl text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition cursor-pointer">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
                   </svg>
                 </button>
                 <button type="button" data-delete-saving="${s.id}" title="ลบเป้าหมาย"
-                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  class="p-2.5 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                   </svg>
                 </button>
@@ -1376,11 +1376,11 @@
       const hiddenList = getHiddenQuickPicks();
       const itemsMap = new Map();
       // 1. แอดออนที่ผู้ใช้บันทึกไว้เอง (ลบได้)
+      // 1. แอดออนที่ผู้ใช้บันทึกไว้เอง (ลบได้) - ใช้ไอคอนรูปเงินตายตัว
       (state.presets || []).forEach((p, idx) => {
         const cleanName = (p.name || '').trim();
         if (cleanName) {
-          const meta = getCategoryMeta(p.category);
-          itemsMap.set(cleanName, { name: cleanName, category: p.category, icon: meta.icon, isPreset: true, presetIndex: idx });
+          itemsMap.set(cleanName, { name: cleanName, category: p.category, icon: '💰', isPreset: true, presetIndex: idx });
         }
       });
       // 2. ชื่อหมวดหมู่มาตรฐาน
@@ -1399,21 +1399,23 @@
       });
 
       const chipsHtml = Array.from(itemsMap.values()).map(item => `
-        <span class="inline-flex items-center rounded-full text-[11px] font-medium ${item.isPreset ? 'bg-brand-50 text-brand-700 border border-brand-200' : 'bg-slate-100 text-slate-700 border border-slate-200/80'} overflow-hidden">
+        <span class="inline-flex items-center rounded-full text-xs sm:text-sm font-medium ${item.isPreset ? 'bg-brand-50 text-brand-700 border border-brand-200' : 'bg-slate-100 text-slate-700 border border-slate-200/80'} overflow-hidden">
           <button type="button" data-quick-name="${escapeHtml(item.name)}" data-quick-cat="${escapeHtml(item.category)}"
-            class="inline-flex items-center gap-1 px-2.5 py-1 hover:bg-brand-100/70 transition cursor-pointer">
-            <span>${item.icon}</span>
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 hover:bg-brand-100/70 transition cursor-pointer">
+            <span class="text-sm">${item.icon}</span>
             <span>${escapeHtml(item.name)}</span>
           </button>
           <button type="button" data-remove-preset="${item.isPreset ? item.presetIndex : ''}" data-remove-name="${escapeHtml(item.name)}" title="ลบแอดออนนี้"
-            class="pr-2 pl-1 py-1 ${item.isPreset ? 'text-brand-400' : 'text-slate-400'} hover:text-rose-600 transition cursor-pointer">×</button>
+            class="pr-3 pl-1.5 py-1.5 text-base leading-none ${item.isPreset ? 'text-brand-400' : 'text-slate-400'} hover:text-rose-600 transition cursor-pointer">×</button>
         </span>
       `).join('');
 
       container.innerHTML = chipsHtml + `
-        <button type="button" id="addPresetChipBtn"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border border-dashed border-brand-300 text-brand-600 hover:bg-brand-50 transition cursor-pointer">
-          <span>+ เพิ่มแอดออน</span>
+        <button type="button" id="addPresetChipBtn" title="เพิ่มเป็นแอดออน"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-full border-2 border-dashed border-brand-400 text-brand-600 hover:bg-brand-50 hover:border-brand-500 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
         </button>
       `;
     }
