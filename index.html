@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TW Bank</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            surface: '#F8FAFC',
+            card: '#FFFFFF',
+            ink: '#0F172A',
+            muted: '#64748B',
+            line: '#E2E8F0',
+            brand: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              200: '#BFDBFE',
+              500: '#3B82F6',
+              600: '#2563EB',
+              700: '#1D4ED8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Prompt', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+    .soft-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .soft-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -12px rgba(37, 99, 235, 0.14);
+      border-color: #BFDBFE;
+    }
+    .progress-bar {
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-animate {
+      animation: modalIn 0.18s ease-out forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-animate {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+    /* Remove number input arrows for cleaner inline editing */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shadow-brand-600/25">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-semibold tracking-tight leading-tight text-slate-900">TW Bank</h1>
+          <p class="text-[11px] text-slate-500 leading-tight" id="currentDateLabel">กำลังโหลดวันที่...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="clearAllHeaderBtn" type="button" title="ล้างข้อมูลตามหัวข้อ"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-600 bg-rose-50 border border-rose-100 rounded-xl hover:bg-rose-100/80 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+          </svg>
+          <span class="hidden sm:inline">ล้างข้อมูล</span>
+        </button>
+        <button id="exportCsvHeaderBtn" type="button" title="ส่งออกข้อมูลเป็นไฟล์ CSV"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-brand-700 bg-brand-50 border border-brand-100 rounded-xl hover:bg-brand-100/70 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span class="hidden sm:inline">ส่งออก CSV</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center justify-between gap-3 flex-wrap">
+      <div class="inline-flex p-1 bg-slate-200/70 rounded-2xl" role="tablist">
+        <button type="button" role="tab" data-tab="debts" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer bg-white text-brand-600 shadow-sm">
+          หนี้สิน
+        </button>
+        <button type="button" role="tab" data-tab="savings" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer text-slate-600 hover:text-slate-900">
+          เป้าหมายเก็บเงิน
+        </button>
+        <button type="button" role="tab" data-tab="summary" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer text-slate-600 hover:text-slate-900">
+          สรุปภาพรวม
+        </button>
+      </div>
+
+      <!-- Contextual Primary Action Button -->
+      <div>
+        <button id="primaryAddDebtBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-medium hover:bg-brand-700 active:scale-[0.98] transition shadow-sm shadow-brand-600/20 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>เพิ่มรายการหนี้</span>
+        </button>
+        <button id="primaryAddSavingBtn" type="button"
+          class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-medium hover:bg-brand-700 active:scale-[0.98] transition shadow-sm shadow-brand-600/20 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>เพิ่มเป้าหมาย</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ================= TAB 1: DEBTS & DASHBOARD ================= -->
+    <section id="tab-debts" class="space-y-6">
+      <!-- 3 Top Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Card 1: Remaining Debt -->
+        <div class="soft-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-500">หนี้คงเหลือทั้งหมด</span>
+            <span class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </span>
+          </div>
+          <p class="text-2xl font-semibold tracking-tight text-slate-900" id="dashDebtRemaining">฿0</p>
+          <p class="text-xs text-slate-400 mt-1" id="dashDebtRemainingCount">0 รายการที่ยังไม่จ่าย</p>
+        </div>
+
+        <!-- Card 2: Paid This Month -->
+        <div class="soft-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-500">จ่ายแล้วเดือนนี้</span>
+            <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </span>
+          </div>
+          <p class="text-2xl font-semibold tracking-tight text-brand-600" id="dashDebtPaid">฿0</p>
+          <div class="mt-2 flex items-center gap-2">
+            <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="dashDebtProgressBar" class="progress-bar h-full bg-brand-500 rounded-full" style="width: 0%"></div>
+            </div>
+            <span class="text-[11px] font-medium text-slate-500" id="dashDebtPercent">0%</span>
+          </div>
+        </div>
+
+        <!-- Card 3: Total Savings -->
+        <div class="soft-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-500">เงินออมรวมทั้งหมด</span>
+            <span class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+              </svg>
+            </span>
+          </div>
+          <p class="text-2xl font-semibold tracking-tight text-slate-900" id="dashSavingsCurrent">฿0</p>
+          <p class="text-xs text-slate-400 mt-1" id="dashSavingsTargetLabel">จากเป้าหมายรวม ฿0</p>
+        </div>
+      </div>
+
+      <!-- Due Soon & Overdue Alert Banner -->
+      <div id="alertSection" class="hidden">
+        <div id="alertCard" class="rounded-2xl border p-4 sm:p-5 bg-amber-50/70 border-amber-200/80">
+          <div class="flex items-start gap-3">
+            <div id="alertIconBox" class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h2 id="alertTitle" class="text-sm font-semibold text-amber-900">รายการใกล้ครบกำหนดจ่าย</h2>
+              <div id="alertList" class="mt-2 flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Debt Filters -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div class="flex items-center flex-wrap gap-1.5" role="group" aria-label="กรองรายการหนี้สินตามสถานะ">
+            <button type="button" data-filter="all" class="debt-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-brand-600 text-white shadow-sm transition cursor-pointer">
+              ทั้งหมด (<span id="countAll">0</span>)
+            </button>
+            <button type="button" data-filter="unpaid" class="debt-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-brand-50 hover:text-brand-600 transition cursor-pointer">
+              รอจ่าย (<span id="countUnpaid">0</span>)
+            </button>
+            <button type="button" data-filter="paid" class="debt-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-brand-50 hover:text-brand-600 transition cursor-pointer">
+              จ่ายแล้ว (<span id="countPaid">0</span>)
+            </button>
+            <button type="button" data-filter="overdue" class="debt-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer">
+              เลยกำหนด (<span id="countOverdue">0</span>)
+            </button>
+          </div>
+          <p class="text-xs text-slate-400">เรียงตามวันครบกำหนดจ่าย</p>
+        </div>
+
+        <!-- Category Filter Chips -->
+        <div id="categoryFilterBar" class="flex items-center flex-wrap gap-1.5" role="group" aria-label="กรองรายการตามหมวดหมู่"></div>
+      </div>
+
+      <!-- Debt List Container -->
+      <div id="debtList" class="space-y-3"></div>
+    </section>
+
+    <!-- ================= TAB 2: SAVINGS TRACKER (ULTRA SIMPLE INLINE) ================= -->
+    <section id="tab-savings" class="hidden space-y-5">
+      <!-- Total Savings Mini Banner -->
+      <div class="bg-gradient-to-r from-brand-600 to-brand-500 rounded-2xl p-5 sm:p-6 text-white shadow-sm shadow-brand-600/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-medium text-brand-100">ยอดเงินออมรวมทุกเป้าหมาย</p>
+          <p class="text-3xl font-semibold tracking-tight mt-0.5" id="savingsBannerTotal">฿0</p>
+        </div>
+        <div class="sm:text-right">
+          <p class="text-xs text-brand-100">เป้าหมายรวมทั้งหมด <span id="savingsBannerTarget" class="font-medium text-white">฿0</span></p>
+          <p class="text-xs font-medium text-white mt-1 bg-white/20 inline-block px-3 py-1 rounded-full" id="savingsBannerPct">ความคืบหน้า 0%</p>
+        </div>
+      </div>
+
+      <!-- Savings Goal Cards Grid -->
+      <div id="savingsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ================= TAB 3: SUMMARY OVERVIEW ================= -->
+    <section id="tab-summary" class="hidden space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Debt Breakdown by Category -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="text-sm font-semibold text-slate-900 mb-1">สัดส่วนหนี้สินตามหมวดหมู่</h3>
+          <p class="text-xs text-slate-500 mb-5">รวมทุกรายการหนี้สินของคุณ</p>
+          <div id="categoryBreakdown" class="space-y-4"></div>
+        </div>
+
+        <!-- Financial Snapshot & Data Management -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-5">
+          <div>
+            <h3 class="text-sm font-semibold text-slate-900 mb-1">ภาพรวมสถานะการเงิน</h3>
+            <p class="text-xs text-slate-500 mb-4">สรุปตัวเลขสำคัญทั้งหมด</p>
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span class="text-xs text-slate-600">จำนวนรายการหนี้ทั้งหมด</span>
+                <span class="text-sm font-semibold text-slate-900" id="sumTotalDebtItems">0 รายการ</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50/70 border border-amber-100">
+                <span class="text-xs text-amber-800">ใกล้ครบกำหนด / เลยกำหนด</span>
+                <span class="text-sm font-semibold text-amber-800" id="sumUrgentDebtItems">0 รายการ</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-brand-50/80 border border-brand-100">
+                <span class="text-xs text-brand-700">เป้าหมายเก็บเงินที่สำเร็จแล้ว</span>
+                <span class="text-sm font-semibold text-brand-700" id="sumCompletedSavings">0 เป้าหมาย</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span class="text-xs text-slate-600">เงินออมสุทธิ (ออม - หนี้คงเหลือ)</span>
+                <span class="text-sm font-semibold" id="sumNetPosition">฿0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex flex-wrap gap-2">
+            <button id="exportCsvSummaryBtn" type="button"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-medium hover:bg-brand-700 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              <span>ส่งออกไฟล์ CSV</span>
+            </button>
+            <button id="resetDataBtn" type="button"
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/50 text-xs font-medium transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+              <span>รีเซ็ตข้อมูล</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400">
+    TW Bank — ข้อมูลทั้งหมดถูกบันทึกอัตโนมัติในเบราว์เซอร์ของคุณ (LocalStorage)
+  </footer>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Debt Add/Edit Modal -->
+  <div id="debtModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]">
+    <div class="modal-animate bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="debtModalTitle" class="text-base font-semibold text-slate-900">เพิ่มรายการหนี้สิน</h3>
+        <button type="button" data-close-modal="debtModal" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="debtForm" class="p-6 space-y-4">
+        <input type="hidden" id="debtId" />
+        <div>
+          <label for="debtName" class="block text-xs font-medium text-slate-700 mb-1">ชื่อรายการ *</label>
+          <input id="debtName" type="text" required placeholder="เช่น ค่าบัตรเครดิต, ค่าเช่าห้อง, ค่าผ่อนรถ"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="debtAmount" class="block text-xs font-medium text-slate-700 mb-1">จำนวนเงิน (บาท) *</label>
+            <input id="debtAmount" type="number" min="1" step="0.01" required placeholder="0.00"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition" />
+          </div>
+          <div>
+            <label for="debtDueDate" class="block text-xs font-medium text-slate-700 mb-1">วันครบกำหนด *</label>
+            <input id="debtDueDate" type="date" required
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition" />
+          </div>
+        </div>
+        <div>
+          <label for="debtCategory" class="block text-xs font-medium text-slate-700 mb-1">หมวดหมู่</label>
+          <select id="debtCategory"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
+            <option value="ค่าน้ำ">💧 ค่าน้ำ</option>
+            <option value="ค่าไฟ">⚡ ค่าไฟ</option>
+            <option value="ค่าเน็ตมือถือ">📱 ค่าเน็ตมือถือ</option>
+            <option value="ค่าเน็ตบ้าน">🌐 ค่าเน็ตบ้าน</option>
+            <option value="ค่าบ้าน">🏠 ค่าบ้าน</option>
+            <option value="ค่าบัตรเครดิต">💳 ค่าบัตรเครดิต</option>
+            <option value="ค่าสาธารณูปโภค">🏢 ค่าสาธารณูปโภค</option>
+          </select>
+        </div>
+        <div>
+          <label for="debtNote" class="block text-xs font-medium text-slate-700 mb-1">หมายเหตุ (ถ้ามี)</label>
+          <input id="debtNote" type="text" placeholder="เช่น โอนผ่านแอปธนาคาร"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition" />
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" data-close-modal="debtModal" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
+            ยกเลิก
+          </button>
+          <button type="submit" class="px-5 py-2 text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition cursor-pointer shadow-sm">
+            บันทึกข้อมูล
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Savings Goal Add/Edit Modal (Simple Name & Target) -->
+  <div id="savingModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]">
+    <div class="modal-animate bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="savingModalTitle" class="text-base font-semibold text-slate-900">เพิ่มเป้าหมายเก็บเงิน</h3>
+        <button type="button" data-close-modal="savingModal" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="savingForm" class="p-6 space-y-4">
+        <input type="hidden" id="savingId" />
+        <div>
+          <label for="savingName" class="block text-xs font-medium text-slate-700 mb-1">ชื่อเป้าหมาย *</label>
+          <input id="savingName" type="text" required placeholder="เช่น เงินสำรองฉุกเฉิน, ทริปเที่ยวญี่ปุ่น"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="savingTarget" class="block text-xs font-medium text-slate-700 mb-1">ยอดเป้าหมาย (บาท) *</label>
+            <input id="savingTarget" type="number" min="1" step="0.01" required placeholder="0.00"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition" />
+          </div>
+          <div>
+            <label for="savingCurrent" class="block text-xs font-medium text-slate-700 mb-1">ยอดปัจจุบัน (บาท)</label>
+            <input id="savingCurrent" type="number" min="0" step="0.01" placeholder="0.00"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition" />
+          </div>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" data-close-modal="savingModal" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
+            ยกเลิก
+          </button>
+          <button type="submit" class="px-5 py-2 text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition cursor-pointer shadow-sm">
+            บันทึกเป้าหมาย
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]">
+    <div class="modal-animate bg-white w-full max-w-sm rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="p-6">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+        </div>
+        <h3 id="confirmModalTitle" class="text-base font-semibold text-slate-900">ยืนยันการดำเนินการ</h3>
+        <p id="confirmModalMessage" class="text-sm text-slate-500 mt-1">คุณต้องการดำเนินการนี้ใช่หรือไม่?</p>
+        <div id="confirmModalActions" class="mt-5 flex flex-wrap items-center justify-end gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. State, Categories & Storage Management
+    // =========================================================================
+    const STORAGE_KEYS = {
+      DEBTS: 'fintrack_debts_v1',
+      SAVINGS: 'fintrack_savings_v1'
+    };
+
+    const CATEGORIES = [
+      { id: 'ค่าน้ำ', label: 'ค่าน้ำ', icon: '💧', badgeClass: 'bg-sky-50 text-sky-700 border-sky-200/80', barClass: 'bg-sky-500' },
+      { id: 'ค่าไฟ', label: 'ค่าไฟ', icon: '⚡', badgeClass: 'bg-blue-50 text-blue-700 border-blue-200/80', barClass: 'bg-blue-600' },
+      { id: 'ค่าเน็ตมือถือ', label: 'ค่าเน็ตมือถือ', icon: '📱', badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200/80', barClass: 'bg-indigo-500' },
+      { id: 'ค่าเน็ตบ้าน', label: 'ค่าเน็ตบ้าน', icon: '🌐', badgeClass: 'bg-cyan-50 text-cyan-700 border-cyan-200/80', barClass: 'bg-cyan-500' },
+      { id: 'ค่าบ้าน', label: 'ค่าบ้าน', icon: '🏠', badgeClass: 'bg-slate-100 text-slate-700 border-slate-200/80', barClass: 'bg-slate-600' },
+      { id: 'ค่าบัตรเครดิต', label: 'ค่าบัตรเครดิต', icon: '💳', badgeClass: 'bg-blue-100/70 text-blue-800 border-blue-200/80', barClass: 'bg-blue-700' },
+      { id: 'ค่าสาธารณูปโภค', label: 'ค่าสาธารณูปโภค', icon: '🏢', badgeClass: 'bg-slate-50 text-slate-600 border-slate-200/80', barClass: 'bg-sky-600' }
+    ];
+
+    function getCategoryMeta(catId) {
+      return CATEGORIES.find(c => c.id === catId) || {
+        id: catId || 'ค่าสาธารณูปโภค',
+        label: catId || 'ค่าสาธารณูปโภค',
+        icon: '🏢',
+        badgeClass: 'bg-slate-50 text-slate-600 border-slate-200/80',
+        barClass: 'bg-slate-500'
+      };
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    function formatDateISO(offsetDays = 0) {
+      const d = new Date(today);
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getDefaultDebts() {
+      return [
+        { id: 'd1', name: 'ค่าน้ำประปา', amount: 320, dueDate: formatDateISO(1), category: 'ค่าน้ำ', note: 'จ่ายผ่านแอปธนาคาร', paid: false },
+        { id: 'd2', name: 'ค่าไฟฟ้าประจำเดือน', amount: 1850, dueDate: formatDateISO(2), category: 'ค่าไฟ', note: 'รอบบิลนี้ใช้แอร์เยอะ', paid: false },
+        { id: 'd3', name: 'ค่าแพ็กเกจเน็ตมือถือ', amount: 599, dueDate: formatDateISO(-1), category: 'ค่าเน็ตมือถือ', note: 'รายเดือนไม่ลดสปีด', paid: false },
+        { id: 'd4', name: 'ค่าอินเทอร์เน็ตบ้าน', amount: 640, dueDate: formatDateISO(-3), category: 'ค่าเน็ตบ้าน', note: 'หักบัญชีอัตโนมัติ', paid: true },
+        { id: 'd5', name: 'ค่าผ่อนบ้าน / ค่าเช่า', amount: 8500, dueDate: formatDateISO(10), category: 'ค่าบ้าน', note: 'โอนก่อนวันที่กำหนด', paid: false },
+        { id: 'd6', name: 'ค่าบัตรเครดิต', amount: 4500, dueDate: formatDateISO(5), category: 'ค่าบัตรเครดิต', note: 'จ่ายเต็มจำนวน', paid: false },
+        { id: 'd7', name: 'ค่าส่วนกลางและขยะ', amount: 800, dueDate: formatDateISO(12), category: 'ค่าสาธารณูปโภค', note: 'นิติบุคคลอาคาร', paid: false }
+      ];
+    }
+
+    function getDefaultSavings() {
+      return [
+        {
+          id: 's1',
+          name: 'เงินสำรองฉุกเฉิน',
+          targetAmount: 50000,
+          currentAmount: 18500
+        },
+        {
+          id: 's2',
+          name: 'ทริปเที่ยวญี่ปุ่น',
+          targetAmount: 35000,
+          currentAmount: 12000
+        }
+      ];
+    }
+
+    let state = {
+      activeTab: 'debts',
+      debtFilter: 'all',
+      categoryFilter: 'all',
+      debts: [],
+      savings: []
+    };
+
+    function loadData() {
+      try {
+        const rawDebts = localStorage.getItem(STORAGE_KEYS.DEBTS);
+        const rawSavings = localStorage.getItem(STORAGE_KEYS.SAVINGS);
+        if (rawDebts === null && rawSavings === null) {
+          state.debts = getDefaultDebts();
+          state.savings = getDefaultSavings();
+          saveData();
+        } else {
+          state.debts = rawDebts ? JSON.parse(rawDebts) : [];
+          state.savings = rawSavings ? JSON.parse(rawSavings) : [];
+        }
+      } catch (err) {
+        console.error('Error loading data:', err);
+        state.debts = getDefaultDebts();
+        state.savings = getDefaultSavings();
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.DEBTS, JSON.stringify(state.debts));
+        localStorage.setItem(STORAGE_KEYS.SAVINGS, JSON.stringify(state.savings));
+      } catch (err) {
+        console.error('Error saving data:', err);
+      }
+    }
+
+    // =========================================================================
+    // 2. Utilities
+    // =========================================================================
+    function formatCurrency(num) {
+      const val = Number(num) || 0;
+      return '฿' + val.toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function formatThaiDate(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function getDaysDiff(dateStr) {
+      const due = new Date(dateStr + 'T00:00:00');
+      return Math.round((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    }
+
+    function getDebtStatus(debt) {
+      if (debt.paid) {
+        return { label: 'จ่ายแล้ว', badgeClass: 'bg-brand-50 text-brand-700 border-brand-200/80' };
+      }
+      const diff = getDaysDiff(debt.dueDate);
+      if (diff < 0) {
+        return { label: `เลยกำหนด ${Math.abs(diff)} วัน`, badgeClass: 'bg-rose-50 text-rose-700 border-rose-200/80' };
+      }
+      if (diff === 0) {
+        return { label: 'ครบกำหนดวันนี้', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200/80' };
+      }
+      if (diff <= 3) {
+        return { label: `ใกล้ครบกำหนด (${diff} วัน)`, badgeClass: 'bg-amber-50 text-amber-800 border-amber-200/80' };
+      }
+      return { label: `รอจ่าย (${diff} วัน)`, badgeClass: 'bg-slate-100 text-slate-600 border-slate-200/80' };
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colorMap = {
+        success: 'bg-slate-900 text-white',
+        blue: 'bg-brand-600 text-white',
+        danger: 'bg-rose-600 text-white'
+      };
+      toast.className = `toast-animate pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium ${colorMap[type] || colorMap.success}`;
+      toast.innerHTML = `
+        <svg class="w-4 h-4 shrink-0 opacity-90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 260);
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 3. Render Functions
+    // =========================================================================
+    function renderAll() {
+      renderDashboard();
+      renderAlerts();
+      renderCategoryFilters();
+      renderDebts();
+      renderSavings();
+      renderSummary();
+    }
+
+    function renderCategoryFilters() {
+      const bar = document.getElementById('categoryFilterBar');
+      if (!bar) return;
+
+      const isAll = state.categoryFilter === 'all';
+      let html = `
+        <button type="button" data-cat-filter="all"
+          class="px-3 py-1 rounded-full text-[11px] font-medium border transition cursor-pointer ${
+            isAll
+              ? 'bg-brand-50 text-brand-700 border-brand-200 shadow-sm'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+          }">
+          ทุกหมวดหมู่
+        </button>
+      `;
+
+      html += CATEGORIES.map(cat => {
+        const active = state.categoryFilter === cat.id;
+        return `
+          <button type="button" data-cat-filter="${cat.id}"
+            class="px-3 py-1 rounded-full text-[11px] font-medium border transition cursor-pointer inline-flex items-center gap-1 ${
+              active
+                ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200'
+            }">
+            <span>${cat.icon}</span>
+            <span>${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      bar.innerHTML = html;
+    }
+
+    function renderDashboard() {
+      const totalDebt = state.debts.reduce((sum, d) => sum + Number(d.amount || 0), 0);
+      const paidDebt = state.debts.filter(d => d.paid).reduce((sum, d) => sum + Number(d.amount || 0), 0);
+      const remainingDebt = Math.max(0, totalDebt - paidDebt);
+      const unpaidCount = state.debts.filter(d => !d.paid).length;
+      const debtPct = totalDebt > 0 ? Math.round((paidDebt / totalDebt) * 100) : 0;
+
+      document.getElementById('dashDebtRemaining').textContent = formatCurrency(remainingDebt);
+      document.getElementById('dashDebtRemainingCount').textContent = `${unpaidCount} รายการที่ยังไม่จ่าย`;
+      document.getElementById('dashDebtPaid').textContent = formatCurrency(paidDebt);
+      document.getElementById('dashDebtProgressBar').style.width = `${debtPct}%`;
+      document.getElementById('dashDebtPercent').textContent = `${debtPct}%`;
+
+      const totalTarget = state.savings.reduce((sum, s) => sum + Number(s.targetAmount || 0), 0);
+      const totalCurrent = state.savings.reduce((sum, s) => sum + Number(s.currentAmount || 0), 0);
+      const savingsPct = totalTarget > 0 ? Math.min(100, Math.round((totalCurrent / totalTarget) * 100)) : 0;
+
+      document.getElementById('dashSavingsCurrent').textContent = formatCurrency(totalCurrent);
+      document.getElementById('dashSavingsTargetLabel').textContent = `จากเป้าหมายรวม ${formatCurrency(totalTarget)}`;
+
+      document.getElementById('savingsBannerTotal').textContent = formatCurrency(totalCurrent);
+      document.getElementById('savingsBannerTarget').textContent = formatCurrency(totalTarget);
+      document.getElementById('savingsBannerPct').textContent = `ความคืบหน้า ${savingsPct}%`;
+    }
+
+    function renderAlerts() {
+      const urgentDebts = state.debts
+        .filter(d => !d.paid && getDaysDiff(d.dueDate) <= 3)
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+      const section = document.getElementById('alertSection');
+      if (urgentDebts.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      const hasOverdue = urgentDebts.some(d => getDaysDiff(d.dueDate) < 0);
+      const alertCard = document.getElementById('alertCard');
+      const alertIconBox = document.getElementById('alertIconBox');
+      const alertTitle = document.getElementById('alertTitle');
+      const alertList = document.getElementById('alertList');
+
+      if (hasOverdue) {
+        alertCard.className = 'rounded-2xl border p-4 sm:p-5 bg-rose-50/70 border-rose-200/80';
+        alertIconBox.className = 'w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5';
+        alertTitle.className = 'text-sm font-semibold text-rose-900';
+        alertTitle.textContent = `แจ้งเตือน! มีรายการเลยกำหนดหรือใกล้ถึงกำหนดจ่าย (${urgentDebts.length} รายการ)`;
+      } else {
+        alertCard.className = 'rounded-2xl border p-4 sm:p-5 bg-amber-50/70 border-amber-200/80';
+        alertIconBox.className = 'w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5';
+        alertTitle.className = 'text-sm font-semibold text-amber-900';
+        alertTitle.textContent = `แจ้งเตือน! มีรายการใกล้ครบกำหนดจ่ายภายใน 3 วัน (${urgentDebts.length} รายการ)`;
+      }
+
+      alertList.innerHTML = urgentDebts.map(d => {
+        const diff = getDaysDiff(d.dueDate);
+        const tag = diff < 0 ? `เลย ${Math.abs(diff)} วัน` : (diff === 0 ? 'วันนี้' : `อีก ${diff} วัน`);
+        const chipColor = diff < 0 ? 'bg-white border-rose-200 text-rose-800' : 'bg-white border-amber-200 text-amber-900';
+        return `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs border shadow-sm ${chipColor}">
+            <span class="font-medium">${escapeHtml(d.name)}</span>
+            <span class="opacity-50">•</span>
+            <span>${formatCurrency(d.amount)}</span>
+            <span class="font-semibold">(${tag})</span>
+          </span>
+        `;
+      }).join('');
+
+      section.classList.remove('hidden');
+    }
+
+    function renderDebts() {
+      const container = document.getElementById('debtList');
+      const countAll = state.debts.length;
+      const countPaid = state.debts.filter(d => d.paid).length;
+      const countUnpaid = countAll - countPaid;
+      const countOverdue = state.debts.filter(d => !d.paid && getDaysDiff(d.dueDate) < 0).length;
+
+      document.getElementById('countAll').textContent = countAll;
+      document.getElementById('countUnpaid').textContent = countUnpaid;
+      document.getElementById('countPaid').textContent = countPaid;
+      const overdueEl = document.getElementById('countOverdue');
+      if (overdueEl) overdueEl.textContent = countOverdue;
+
+      let filtered = state.debts.slice().sort((a, b) => {
+        if (a.paid !== b.paid) return a.paid ? 1 : -1;
+        return a.dueDate.localeCompare(b.dueDate);
+      });
+
+      if (state.debtFilter === 'unpaid') filtered = filtered.filter(d => !d.paid);
+      if (state.debtFilter === 'paid') filtered = filtered.filter(d => d.paid);
+      if (state.debtFilter === 'overdue') filtered = filtered.filter(d => !d.paid && getDaysDiff(d.dueDate) < 0);
+      if (state.categoryFilter !== 'all') filtered = filtered.filter(d => d.category === state.categoryFilter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+            <p class="text-sm font-medium text-slate-700">ยังไม่มีรายการหนี้สินตามเงื่อนไขที่เลือก</p>
+            <p class="text-xs text-slate-400 mt-1">ลองเปลี่ยนตัวกรองหมวดหมู่ หรือกด "+ เพิ่มรายการหนี้" ด้านบน</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(debt => {
+        const status = getDebtStatus(debt);
+        const catMeta = getCategoryMeta(debt.category);
+        return `
+          <div class="soft-card bg-white rounded-2xl border ${debt.paid ? 'border-slate-200/70 opacity-80' : 'border-slate-200'} p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+            <div class="flex items-start gap-3.5 min-w-0">
+              <button type="button" data-toggle-debt="${debt.id}" aria-label="สลับสถานะการจ่าย"
+                class="mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition cursor-pointer ${
+                  debt.paid
+                    ? 'bg-brand-600 border-brand-600 text-white'
+                    : 'border-slate-300 hover:border-brand-500 bg-white'
+                }">
+                ${debt.paid ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
+              </button>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-2">
+                  <h4 class="text-sm sm:text-base font-semibold ${debt.paid ? 'line-through text-slate-400' : 'text-slate-900'} truncate">
+                    ${escapeHtml(debt.name)}
+                  </h4>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${status.badgeClass}">
+                    ${status.label}
+                  </span>
+                </div>
+                <div class="mt-1 flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
+                  <span>ครบกำหนด: ${formatThaiDate(debt.dueDate)}</span>
+                  <span class="px-2 py-0.5 rounded-md border inline-flex items-center gap-1 ${catMeta.badgeClass}">
+                    <span>${catMeta.icon}</span>
+                    <span>${escapeHtml(catMeta.label)}</span>
+                  </span>
+                  ${debt.note ? `<span class="text-slate-400">• ${escapeHtml(debt.note)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-3 pl-9 sm:pl-0 shrink-0">
+              <span class="text-base sm:text-lg font-semibold ${debt.paid ? 'text-slate-400' : 'text-slate-900'}">${formatCurrency(debt.amount)}</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-edit-debt="${debt.id}" title="แก้ไขรายการ"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                  </svg>
+                </button>
+                <button type="button" data-delete-debt="${debt.id}" title="ลบรายการ"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSavings() {
+      const container = document.getElementById('savingsList');
+      if (state.savings.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+            <p class="text-sm font-medium text-slate-700">ยังไม่มีเป้าหมายเก็บเงิน</p>
+            <p class="text-xs text-slate-400 mt-1">กดปุ่ม "+ เพิ่มเป้าหมาย" ด้านบนเพื่อเริ่มต้นออมเงิน</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.savings.map(s => {
+        const target = Math.max(1, Number(s.targetAmount) || 1);
+        const current = Math.max(0, Number(s.currentAmount) || 0);
+        const pct = Math.min(100, Math.round((current / target) * 100));
+        const isCompleted = current >= target;
+
+        return `
+          <div class="soft-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col gap-4">
+            <!-- Header -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h4 class="text-base font-semibold text-slate-900 truncate">${escapeHtml(s.name)}</h4>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                  <span class="text-2xl font-bold tracking-tight text-brand-600">${formatCurrency(current)}</span>
+                  <span class="text-xs text-slate-400">/ ${formatCurrency(target)}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold mr-1 ${
+                  isCompleted ? 'bg-brand-600 text-white' : 'bg-brand-50 text-brand-700'
+                }">${pct}%</span>
+                <button type="button" data-edit-saving="${s.id}" title="แก้ไขชื่อ/เป้าหมาย"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                  </svg>
+                </button>
+                <button type="button" data-delete-saving="${s.id}" title="ลบเป้าหมาย"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="progress-bar h-full rounded-full ${isCompleted ? 'bg-brand-600' : 'bg-brand-500'}" style="width: ${pct}%"></div>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1.5 text-right">
+                ${isCompleted ? 'ครบเป้าหมายแล้ว!' : 'ขาดอีก ' + formatCurrency(target - current)}
+              </p>
+            </div>
+
+            <!-- Quick Add Buttons (+100 / +500 / +1,000) -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-quick-add="${s.id}" data-amt="100"
+                class="py-1.5 rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-100 text-xs font-semibold transition active:scale-[0.97] cursor-pointer">
+                +100
+              </button>
+              <button type="button" data-quick-add="${s.id}" data-amt="500"
+                class="py-1.5 rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-100 text-xs font-semibold transition active:scale-[0.97] cursor-pointer">
+                +500
+              </button>
+              <button type="button" data-quick-add="${s.id}" data-amt="1000"
+                class="py-1.5 rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-100 text-xs font-semibold transition active:scale-[0.97] cursor-pointer">
+                +1,000
+              </button>
+            </div>
+
+            <!-- Inline Adjust Input (Add / Subtract / Set) -->
+            <div class="pt-3 border-t border-slate-100 flex items-center gap-1.5">
+              <input type="number" min="0" step="0.01" placeholder="ใส่จำนวนเงิน..." data-inline-input="${s.id}"
+                class="flex-1 min-w-0 px-3 py-1.5 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition" />
+              <button type="button" data-inline-action="add" data-saving-id="${s.id}" title="บวกเพิ่ม"
+                class="px-2.5 py-1.5 rounded-xl bg-brand-600 text-white hover:bg-brand-700 text-xs font-medium transition cursor-pointer shrink-0">
+                + เพิ่ม
+              </button>
+              <button type="button" data-inline-action="sub" data-saving-id="${s.id}" title="ถอนออก"
+                class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-xs font-medium transition cursor-pointer shrink-0">
+                - ถอน
+              </button>
+              <button type="button" data-inline-action="set" data-saving-id="${s.id}" title="ตั้งยอดปัจจุบันใหม่"
+                class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-medium transition cursor-pointer shrink-0">
+                ตั้งยอด
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSummary() {
+      const totalDebt = state.debts.reduce((sum, d) => sum + Number(d.amount || 0), 0);
+      const paidDebt = state.debts.filter(d => d.paid).reduce((sum, d) => sum + Number(d.amount || 0), 0);
+      const remainingDebt = Math.max(0, totalDebt - paidDebt);
+      const urgentCount = state.debts.filter(d => !d.paid && getDaysDiff(d.dueDate) <= 3).length;
+      const completedSavings = state.savings.filter(s => Number(s.currentAmount) >= Number(s.targetAmount)).length;
+      const totalSavings = state.savings.reduce((sum, s) => sum + Number(s.currentAmount || 0), 0);
+      const netPosition = totalSavings - remainingDebt;
+
+      document.getElementById('sumTotalDebtItems').textContent = `${state.debts.length} รายการ`;
+      document.getElementById('sumUrgentDebtItems').textContent = `${urgentCount} รายการ`;
+      document.getElementById('sumCompletedSavings').textContent = `${completedSavings} เป้าหมาย`;
+
+      const netEl = document.getElementById('sumNetPosition');
+      netEl.textContent = formatCurrency(netPosition);
+      netEl.className = `text-sm font-semibold ${netPosition >= 0 ? 'text-brand-600' : 'text-rose-600'}`;
+
+      const catContainer = document.getElementById('categoryBreakdown');
+      const activeCategories = CATEGORIES.filter(cat => state.debts.some(d => d.category === cat.id));
+
+      if (activeCategories.length === 0) {
+        catContainer.innerHTML = `
+          <div class="rounded-xl border border-dashed border-slate-200 p-6 text-center">
+            <p class="text-xs font-medium text-slate-600">ยังไม่มีรายการหนี้สินในหมวดหมู่ใด</p>
+            <p class="text-[11px] text-slate-400 mt-1">เมื่อเพิ่มรายการหนี้สิน สัดส่วนตามหมวดหมู่จะแสดงที่นี่</p>
+          </div>
+        `;
+        return;
+      }
+
+      catContainer.innerHTML = activeCategories.map(cat => {
+        const items = state.debts.filter(d => d.category === cat.id);
+        const catTotal = items.reduce((sum, d) => sum + Number(d.amount || 0), 0);
+        const catPaid = items.filter(d => d.paid).reduce((sum, d) => sum + Number(d.amount || 0), 0);
+        const catRemain = Math.max(0, catTotal - catPaid);
+        const sharePct = totalDebt > 0 ? Math.round((catTotal / totalDebt) * 100) : 0;
+
+        return `
+          <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-medium text-slate-800 inline-flex items-center gap-1.5">
+                <span>${cat.icon}</span>
+                <span>${escapeHtml(cat.label)}</span>
+              </span>
+              <span class="text-slate-700 font-semibold">${formatCurrency(catTotal)} <span class="text-brand-600 font-medium">(${sharePct}%)</span></span>
+            </div>
+            <div class="w-full h-2 bg-slate-200/70 rounded-full overflow-hidden">
+              <div class="progress-bar h-full ${cat.barClass} rounded-full" style="width: ${sharePct}%"></div>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
+              <span>จ่ายแล้ว: <span class="text-brand-600 font-medium">${formatCurrency(catPaid)}</span></span>
+              <span>คงเหลือ: <span class="${catRemain > 0 ? 'text-slate-700 font-medium' : 'text-slate-400'}">${formatCurrency(catRemain)}</span></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 4. Modal Helpers
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      const firstInput = document.querySelector(`#${id} input:not([type="hidden"])`);
+      if (firstInput) setTimeout(() => firstInput.focus(), 50);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openConfirmModal(title, message, actions) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      const actionsBox = document.getElementById('confirmModalActions');
+      actionsBox.innerHTML = '';
+
+      actions.forEach(act => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = act.label;
+        btn.className = act.className;
+        btn.addEventListener('click', () => {
+          closeModal('confirmModal');
+          if (act.onClick) act.onClick();
+        });
+        actionsBox.appendChild(btn);
+      });
+
+      openModal('confirmModal');
+    }
+
+    // =========================================================================
+    // 5. Event Listeners
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = isActive
+          ? 'tab-btn px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer bg-white text-brand-600 shadow-sm'
+          : 'tab-btn px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer text-slate-600 hover:text-slate-900';
+      });
+
+      document.getElementById('tab-debts').classList.toggle('hidden', tab !== 'debts');
+      document.getElementById('tab-savings').classList.toggle('hidden', tab !== 'savings');
+      document.getElementById('tab-summary').classList.toggle('hidden', tab !== 'summary');
+
+      document.getElementById('primaryAddDebtBtn').classList.toggle('hidden', tab === 'savings');
+      document.getElementById('primaryAddSavingBtn').classList.toggle('hidden', tab !== 'savings');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Debt filters
+    document.querySelectorAll('.debt-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.debtFilter = btn.dataset.filter;
+        document.querySelectorAll('.debt-filter-btn').forEach(b => {
+          const isActive = b.dataset.filter === state.debtFilter;
+          b.className = isActive
+            ? 'debt-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-brand-600 text-white shadow-sm transition cursor-pointer'
+            : `debt-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-600 ${b.dataset.filter === 'overdue' ? 'hover:bg-rose-50 hover:text-rose-600' : 'hover:bg-brand-50 hover:text-brand-600'} transition cursor-pointer`;
+        });
+        renderDebts();
+      });
+    });
+
+    // Category filters
+    document.getElementById('categoryFilterBar').addEventListener('click', e => {
+      const btn = e.target.closest('[data-cat-filter]');
+      if (!btn) return;
+      state.categoryFilter = btn.dataset.catFilter;
+      renderCategoryFilters();
+      renderDebts();
+    });
+
+    // Close modals
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+    ['debtModal', 'savingModal', 'confirmModal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', e => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    // Debt Add/Edit
+    document.getElementById('primaryAddDebtBtn').addEventListener('click', () => {
+      document.getElementById('debtModalTitle').textContent = 'เพิ่มรายการหนี้สิน';
+      document.getElementById('debtForm').reset();
+      document.getElementById('debtId').value = '';
+      document.getElementById('debtDueDate').value = formatDateISO(0);
+      openModal('debtModal');
+    });
+
+    document.getElementById('debtForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('debtId').value;
+      const name = document.getElementById('debtName').value.trim();
+      const amount = parseFloat(document.getElementById('debtAmount').value);
+      const dueDate = document.getElementById('debtDueDate').value;
+      const category = document.getElementById('debtCategory').value;
+      const note = document.getElementById('debtNote').value.trim();
+
+      if (!name || isNaN(amount) || amount <= 0 || !dueDate) return;
+
+      if (id) {
+        const idx = state.debts.findIndex(d => d.id === id);
+        if (idx !== -1) {
+          state.debts[idx] = { ...state.debts[idx], name, amount, dueDate, category, note };
+          showToast('แก้ไขรายการหนี้สินเรียบร้อย', 'blue');
+        }
+      } else {
+        state.debts.push({ id: 'd_' + Date.now(), name, amount, dueDate, category, note, paid: false });
+        showToast('เพิ่มรายการหนี้สินเรียบร้อย', 'blue');
+      }
+
+      saveData();
+      closeModal('debtModal');
+      renderAll();
+    });
+
+    document.getElementById('debtList').addEventListener('click', e => {
+      const toggleBtn = e.target.closest('[data-toggle-debt]');
+      if (toggleBtn) {
+        const debt = state.debts.find(d => d.id === toggleBtn.dataset.toggleDebt);
+        if (debt) {
+          debt.paid = !debt.paid;
+          saveData();
+          renderAll();
+          showToast(debt.paid ? `ทำเครื่องหมายจ่าย "${debt.name}" แล้ว` : `เปลี่ยน "${debt.name}" เป็นยังไม่จ่าย`, 'blue');
+        }
+        return;
+      }
+
+      const editBtn = e.target.closest('[data-edit-debt]');
+      if (editBtn) {
+        const debt = state.debts.find(d => d.id === editBtn.dataset.editDebt);
+        if (debt) {
+          document.getElementById('debtModalTitle').textContent = 'แก้ไขรายการหนี้สิน';
+          document.getElementById('debtId').value = debt.id;
+          document.getElementById('debtName').value = debt.name;
+          document.getElementById('debtAmount').value = debt.amount;
+          document.getElementById('debtDueDate').value = debt.dueDate;
+          document.getElementById('debtCategory').value = debt.category;
+          document.getElementById('debtNote').value = debt.note || '';
+          openModal('debtModal');
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-delete-debt]');
+      if (delBtn) {
+        const debt = state.debts.find(d => d.id === delBtn.dataset.deleteDebt);
+        if (debt) {
+          openConfirmModal('ลบรายการหนี้สิน', `คุณต้องการลบ "${debt.name}" ออกจากรายการใช่หรือไม่?`, [
+            { label: 'ยกเลิก', className: 'px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer' },
+            {
+              label: 'ลบรายการ',
+              className: 'px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer',
+              onClick: () => {
+                state.debts = state.debts.filter(d => d.id !== debt.id);
+                saveData();
+                renderAll();
+                showToast('ลบรายการหนี้สินเรียบร้อย', 'danger');
+              }
+            }
+          ]);
+        }
+      }
+    });
+
+    // Savings Add/Edit Modal
+    document.getElementById('primaryAddSavingBtn').addEventListener('click', () => {
+      document.getElementById('savingModalTitle').textContent = 'เพิ่มเป้าหมายเก็บเงิน';
+      document.getElementById('savingForm').reset();
+      document.getElementById('savingId').value = '';
+      document.getElementById('savingCurrent').value = '0';
+      openModal('savingModal');
+    });
+
+    document.getElementById('savingForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('savingId').value;
+      const name = document.getElementById('savingName').value.trim();
+      const targetAmount = parseFloat(document.getElementById('savingTarget').value);
+      const currentAmount = Math.max(0, parseFloat(document.getElementById('savingCurrent').value) || 0);
+
+      if (!name || isNaN(targetAmount) || targetAmount <= 0) return;
+
+      if (id) {
+        const idx = state.savings.findIndex(s => s.id === id);
+        if (idx !== -1) {
+          state.savings[idx] = { ...state.savings[idx], name, targetAmount, currentAmount };
+          showToast('แก้ไขเป้าหมายเรียบร้อย', 'blue');
+        }
+      } else {
+        state.savings.push({ id: 's_' + Date.now(), name, targetAmount, currentAmount });
+        showToast('เพิ่มเป้าหมายเรียบร้อย', 'blue');
+      }
+
+      saveData();
+      closeModal('savingModal');
+      renderAll();
+    });
+
+    // Savings Inline Actions (+100/+500/+1000, +เพิ่ม / -ถอน / ตั้งยอด, แก้ไข, ลบ)
+    function applyInlineSavingAction(savingId, action, amountVal) {
+      const saving = state.savings.find(s => s.id === savingId);
+      if (!saving) return;
+      const val = parseFloat(amountVal);
+      if (isNaN(val) || val < 0 || (action !== 'set' && val === 0)) {
+        showToast('กรุณากรอกจำนวนเงินที่ถูกต้อง', 'danger');
+        return;
+      }
+
+      if (action === 'add') {
+        saving.currentAmount = (Number(saving.currentAmount) || 0) + val;
+        showToast(`เพิ่ม ${formatCurrency(val)} เข้า "${saving.name}"`, 'blue');
+      } else if (action === 'sub') {
+        saving.currentAmount = Math.max(0, (Number(saving.currentAmount) || 0) - val);
+        showToast(`ถอน ${formatCurrency(val)} จาก "${saving.name}"`, 'success');
+      } else if (action === 'set') {
+        saving.currentAmount = val;
+        showToast(`ตั้งยอด "${saving.name}" เป็น ${formatCurrency(val)}`, 'blue');
+      }
+
+      saveData();
+      renderAll();
+    }
+
+    document.getElementById('savingsList').addEventListener('click', e => {
+      const quickBtn = e.target.closest('[data-quick-add]');
+      if (quickBtn) {
+        const id = quickBtn.dataset.quickAdd;
+        const amt = parseFloat(quickBtn.dataset.amt);
+        applyInlineSavingAction(id, 'add', amt);
+        return;
+      }
+
+      const inlineBtn = e.target.closest('[data-inline-action]');
+      if (inlineBtn) {
+        const id = inlineBtn.dataset.savingId;
+        const action = inlineBtn.dataset.inlineAction;
+        const input = document.querySelector(`[data-inline-input="${id}"]`);
+        if (input) {
+          applyInlineSavingAction(id, action, input.value);
+        }
+        return;
+      }
+
+      const editBtn = e.target.closest('[data-edit-saving]');
+      if (editBtn) {
+        const saving = state.savings.find(s => s.id === editBtn.dataset.editSaving);
+        if (saving) {
+          document.getElementById('savingModalTitle').textContent = 'แก้ไขเป้าหมายเก็บเงิน';
+          document.getElementById('savingId').value = saving.id;
+          document.getElementById('savingName').value = saving.name;
+          document.getElementById('savingTarget').value = saving.targetAmount;
+          document.getElementById('savingCurrent').value = saving.currentAmount;
+          openModal('savingModal');
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-delete-saving]');
+      if (delBtn) {
+        const saving = state.savings.find(s => s.id === delBtn.dataset.deleteSaving);
+        if (saving) {
+          openConfirmModal('ลบเป้าหมายเก็บเงิน', `คุณต้องการลบเป้าหมาย "${saving.name}" ใช่หรือไม่?`, [
+            { label: 'ยกเลิก', className: 'px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer' },
+            {
+              label: 'ลบเป้าหมาย',
+              className: 'px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer',
+              onClick: () => {
+                state.savings = state.savings.filter(s => s.id !== saving.id);
+                saveData();
+                renderAll();
+                showToast('ลบเป้าหมายเรียบร้อย', 'danger');
+              }
+            }
+          ]);
+        }
+      }
+    });
+
+    // Support pressing Enter inside inline savings input to quickly add money
+    document.getElementById('savingsList').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target.matches('[data-inline-input]')) {
+        e.preventDefault();
+        const id = e.target.dataset.inlineInput;
+        applyInlineSavingAction(id, 'add', e.target.value);
+      }
+    });
+
+    // Export CSV
+    function exportToCsv() {
+      const rows = [['ประเภท', 'ชื่อรายการ', 'หมวดหมู่/หมายเหตุ', 'จำนวนเงิน/เป้าหมาย', 'จ่ายแล้ว/ออมได้แล้ว', 'วันครบกำหนด', 'สถานะ']];
+
+      state.debts.forEach(d => {
+        rows.push([
+          'หนี้สิน', d.name, `${d.category || ''}${d.note ? ' - ' + d.note : ''}`,
+          d.amount, d.paid ? d.amount : 0, d.dueDate, d.paid ? 'จ่ายแล้ว' : 'ยังไม่จ่าย'
+        ]);
+      });
+
+      state.savings.forEach(s => {
+        const isDone = Number(s.currentAmount) >= Number(s.targetAmount);
+        rows.push([
+          'เป้าหมายเก็บเงิน', s.name, '',
+          s.targetAmount, s.currentAmount, '-', isDone ? 'ครบเป้าหมายแล้ว' : 'กำลังออม'
+        ]);
+      });
+
+      const csvContent = '\uFEFF' + rows
+        .map(row => row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tw-bank-${formatDateISO(0)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว', 'blue');
+    }
+
+    document.getElementById('exportCsvHeaderBtn').addEventListener('click', exportToCsv);
+    document.getElementById('exportCsvSummaryBtn').addEventListener('click', exportToCsv);
+
+    // Clear Data by Section (Header Button)
+    document.getElementById('clearAllHeaderBtn').addEventListener('click', () => {
+      openConfirmModal(
+        'เลือกหัวข้อที่ต้องการล้างข้อมูล',
+        'กรุณาเลือกส่วนที่ต้องการลบข้อมูลออก (ข้อมูลในส่วนอื่นจะยังคงอยู่ครบถ้วน)',
+        [
+          {
+            label: 'ล้างหนี้สิน',
+            className: 'w-full px-4 py-2.5 text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 hover:bg-amber-100 rounded-xl transition cursor-pointer whitespace-nowrap',
+            onClick: () => {
+              state.debts = [];
+              saveData();
+              renderAll();
+              showToast('ล้างรายการหนี้สินทั้งหมดแล้ว', 'danger');
+            }
+          },
+          {
+            label: 'ล้างเป้าหมายเก็บเงิน',
+            className: 'w-full px-4 py-2.5 text-sm font-medium text-sky-700 bg-sky-50 border border-sky-200 hover:bg-sky-100 rounded-xl transition cursor-pointer whitespace-nowrap',
+            onClick: () => {
+              state.savings = [];
+              saveData();
+              renderAll();
+              showToast('ล้างเป้าหมายเก็บเงินทั้งหมดแล้ว', 'danger');
+            }
+          },
+          {
+            label: 'ล้างทั้งหมด',
+            className: 'w-full px-4 py-2.5 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer whitespace-nowrap',
+            onClick: () => {
+              state.debts = [];
+              state.savings = [];
+              saveData();
+              renderAll();
+              showToast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว', 'danger');
+            }
+          },
+          {
+            label: 'ยกเลิก',
+            className: 'w-full px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer whitespace-nowrap mt-1'
+          }
+        ]
+      );
+    });
+
+    // Reset Data
+    document.getElementById('resetDataBtn').addEventListener('click', () => {
+      openConfirmModal('จัดการข้อมูลทั้งหมด', 'เลือกล้างข้อมูลทั้งหมดเพื่อเริ่มต้นใหม่ หรือโหลดข้อมูลตัวอย่างกลับมา', [
+        { label: 'ยกเลิก', className: 'px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer' },
+        {
+          label: 'โหลดตัวอย่าง',
+          className: 'px-3 py-2 text-xs font-medium text-brand-700 bg-brand-50 hover:bg-brand-100 rounded-xl transition cursor-pointer',
+          onClick: () => {
+            state.debts = getDefaultDebts();
+            state.savings = getDefaultSavings();
+            saveData();
+            renderAll();
+            showToast('โหลดข้อมูลตัวอย่างเรียบร้อยแล้ว', 'blue');
+          }
+        },
+        {
+          label: 'ล้างทั้งหมด',
+          className: 'px-3 py-2 text-xs font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer',
+          onClick: () => {
+            state.debts = [];
+            state.savings = [];
+            saveData();
+            renderAll();
+            showToast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว', 'danger');
+          }
+        }
+      ]);
+    });
+
+    // Initialize
+    function init() {
+      document.getElementById('currentDateLabel').textContent = 'วันนี้ ' + today.toLocaleDateString('th-TH', {
+        weekday: 'short', day: 'numeric', month: 'long', year: 'numeric'
+      });
+      loadData();
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
