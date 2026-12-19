@@ -540,7 +540,25 @@
       savings: []
     };
 
-    function loadData() {
+    async function loadData() {
+      try {
+        // พยายามดึงข้อมูลจาก Vercel Redis ผ่าน /api/data ก่อน
+        const res = await fetch('/api/data', { cache: 'no-store' });
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && (Array.isArray(remote.debts) || Array.isArray(remote.savings))) {
+            state.debts = Array.isArray(remote.debts) ? remote.debts : [];
+            state.savings = Array.isArray(remote.savings) ? remote.savings : [];
+            localStorage.setItem(STORAGE_KEYS.DEBTS, JSON.stringify(state.debts));
+            localStorage.setItem(STORAGE_KEYS.SAVINGS, JSON.stringify(state.savings));
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('ไม่สามารถเชื่อมต่อ /api/data ได้ ใช้ข้อมูลในเครื่องแทน:', err);
+      }
+
+      // กรณีเปิดในเครื่องหรือยังไม่มีข้อมูลบนคลาวด์ ให้ใช้ localStorage
       try {
         const rawDebts = localStorage.getItem(STORAGE_KEYS.DEBTS);
         const rawSavings = localStorage.getItem(STORAGE_KEYS.SAVINGS);
@@ -566,6 +584,42 @@
       } catch (err) {
         console.error('Error saving data:', err);
       }
+
+      // ส่งข้อมูลขึ้นไปบันทึกที่ Vercel Redis แบบเบื้องหลัง
+      fetch('/api/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ debts: state.debts, savings: state.savings })
+      }).catch(err => console.warn('ซิงค์ขึ้นคลาวด์ไม่สำเร็จ:', err));
+    }
+
+    // ดึงข้อมูลล่าสุดจากคลาวด์อัตโนมัติทุก 5 วินาที (เฉพาะเวลาที่ไม่ได้เปิด Modal แก้ไขอยู่)
+    function startAutoSync() {
+      setInterval(async () => {
+        const isModalOpen = !document.getElementById('debtModal').classList.contains('hidden') ||
+                            !document.getElementById('savingModal').classList.contains('hidden') ||
+                            !document.getElementById('confirmModal').classList.contains('hidden');
+        if (isModalOpen) return;
+
+        try {
+          const res = await fetch('/api/data', { cache: 'no-store' });
+          if (!res.ok) return;
+          const remote = await res.json();
+          if (remote && (Array.isArray(remote.debts) || Array.isArray(remote.savings))) {
+            const newDebtsStr = JSON.stringify(remote.debts || []);
+            const newSavingsStr = JSON.stringify(remote.savings || []);
+            if (newDebtsStr !== JSON.stringify(state.debts) || newSavingsStr !== JSON.stringify(state.savings)) {
+              state.debts = remote.debts || [];
+              state.savings = remote.savings || [];
+              localStorage.setItem(STORAGE_KEYS.DEBTS, newDebtsStr);
+              localStorage.setItem(STORAGE_KEYS.SAVINGS, newSavingsStr);
+              renderAll();
+            }
+          }
+        } catch (err) {
+          // เงียบไว้หากเน็ตหลุดชั่วคราว
+        }
+      }, 5000);
     }
 
     // =========================================================================
@@ -1409,12 +1463,13 @@
     });
 
     // Initialize
-    function init() {
+    async function init() {
       document.getElementById('currentDateLabel').textContent = 'วันนี้ ' + today.toLocaleDateString('th-TH', {
         weekday: 'short', day: 'numeric', month: 'long', year: 'numeric'
       });
-      loadData();
+      await loadData();
       renderAll();
+      startAutoSync();
     }
 
     init();
